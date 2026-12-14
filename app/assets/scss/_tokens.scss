@@ -1,0 +1,45 @@
+@use 'sass:list';
+
+$font-body: (ui-sans-serif, system-ui, 'Segoe UI Variable Text', 'Segoe UI', sans-serif) !default;
+
+$base: (
+   50: #fafafa, 100: #f5f5f5, 200: #e5e5e5, 300: #d4d4d4, 400: #a3a3a3, 500: #737373,
+   600: #525252, 700: #404040, 800: #262626, 900: #171717, 950: #0a0a0a
+) !default;
+
+$accent: (
+   50: #fff0f7, 100: #ffe0ef, 200: #ffc2e0, 300: #ff94c8, 400: #ff5cab, 500: #ff1493,
+   600: #e6007e, 700: #bf0069, 800: #990054, 900: #73003f, 950: #4d002a
+) !default;
+
+$accent2: (
+   50: #fff0fc, 100: #ffe0f9, 200: #ffc2f3, 300: #ff8fea, 400: #ff4fdf, 500: #ff00cc,
+   600: #e000b4, 700: #b80094, 800: #8f0073, 900: #660052, 950: #400033
+) !default;
+
+$page: (
+   bg: (#fafafa, #000),
+   glow-1: (rgb(255 20 147 / 0.08), rgb(255 255 255 / 0.04)),
+   glow-2: (rgb(255 0 204 / 0.07), rgb(255 255 255 / 0.03))
+) !default;
+
+$palettes: (base: $base, accent: $accent, accent2: $accent2);
+
+:root {
+   color-scheme: light;
+   --font-body: #{$font-body};
+
+   @each $name, $scale in $palettes {
+      @each $step, $color in $scale {
+         --#{$name}-#{$step}: #{$color};
+      }
+   }
+
+   @each $name, $pair in $page {
+      --page-#{$name}: light-dark(#{list.nth($pair, 1)}, #{list.nth($pair, 2)});
+   }
+}
+
+.dark {
+   color-scheme: dark;
+}

@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx vue-tsc --noEmit -p .nuxt/tsconfig.json
+      - run: npx vue-tsc --noEmit -p .nuxt/tsconfig.server.json
+      - run: npm test
+      - run: npm run build
+
+  cosmos:
+    runs-on: ubuntu-latest
+    services:
+      cosmos:
+        image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator@sha256:84c17aaea89478e4bad9a6136ef3980952c4e19d482d82306c8d756127082c37
+        ports:
+          - 8081:8081
+        env:
+          PROTOCOL: http
+    env:
+      COSMOS_ENDPOINT: http://127.0.0.1:8081
+      COSMOS_KEY: C2y6yDjf5/R+ob0N8A7Cgv30VRDJIWEHLM+4QDU5DE2nQ9nDuVTqobD4b8mGGyPMbIZnqyMsEcaGQy67XIw/Jw==
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: Wait for emulator
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf -o /dev/null "$COSMOS_ENDPOINT/" && exit 0
+            sleep 3
+          done
+          echo "Cosmos emulator did not become ready" >&2
+          exit 1
+      - run: node scripts/provision.mjs
+      - run: npm test

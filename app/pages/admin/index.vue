@@ -1,0 +1,72 @@
+<template>
+   <section class="space-y-8">
+      <div>
+         <h1 class="text-xl font-semibold tracking-tight">Key sets</h1>
+         <p v-if="error" role="alert" class="mt-4 text-sm text-rose-600 dark:text-rose-400">{{ error }}</p>
+         <div v-else class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <SetCard v-for="s in sorted" :key="s.setName" :set="s" />
+            <p
+               v-if="!sets.length && !pending"
+               class="col-span-full py-6 text-center text-sm text-slate-500 dark:text-slate-400">
+               No sets yet. Name one below; it is created when you generate its first key.
+            </p>
+         </div>
+         <button
+            v-if="cursor" :disabled="pending"
+            class="mt-4 rounded-xl border border-slate-300 px-4 py-2 text-sm transition-all duration-200
+               hover:bg-slate-100 disabled:opacity-50 dark:border-white/10 dark:hover:bg-white/5"
+            :aria-busy="pending" @click="loadMore">
+            Load more
+         </button>
+      </div>
+      <div
+         class="rounded-2xl border border-slate-200 bg-white/70 p-6 backdrop-blur
+            dark:border-white/10 dark:bg-slate-900/60">
+         <h2 class="font-semibold tracking-tight">New set</h2>
+         <form class="mt-3 flex items-start gap-2" @submit.prevent="create">
+            <NameInput v-model="newName" v-model:available="free" placeholder="new-set-name" label="New set name" class="w-64" />
+            <button
+               :disabled="!free" :title="free ? 'Open the new set' : 'Enter an available name first'"
+               class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-2 text-sm
+                  text-white shadow-lg shadow-indigo-500/20 transition-all duration-200 hover:from-indigo-400
+                  hover:to-violet-400 disabled:opacity-50">
+               <Icon name="lucide:plus" /> New set
+            </button>
+         </form>
+         <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">
+            A set is created when you generate its first key.
+         </p>
+      </div>
+   </section>
+</template>
+
+<script setup lang="ts">
+const
+   sets = ref<SetSummary[]>([]),
+   cursor = ref<string | null>(null),
+   pending = ref(false),
+   error = ref(''),
+   newName = ref(''),
+   free = ref(false),
+   sorted = computed(() => [...sets.value].sort((a, b) => a.setName.localeCompare(b.setName))),
+
+   load = async (token?: string) => {
+      pending.value = true
+      error.value = ''
+      try {
+         const page = await adminFetch<SetListResponse>(
+            `/api/admin/sets${token ? `?cursor=${encodeURIComponent(token)}` : ''}`)
+         sets.value = token ? [...sets.value, ...page.sets] : page.sets
+         cursor.value = page.continuationToken
+      } catch (e) {
+         error.value = (e as Error).message
+      } finally {
+         pending.value = false
+      }
+   },
+
+   loadMore = () => cursor.value && load(cursor.value),
+   create = () => free.value && navigateTo(`/admin/${newName.value.trim().toLowerCase()}`)
+
+onMounted(() => load())
+</script>

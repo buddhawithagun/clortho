@@ -1,0 +1,10 @@
+export default defineEventHandler(async event => {
+   const valid = validateSetName(getRouterParam(event, 'set') ?? '')
+   if (!valid.ok) return problem(event, 400, 'invalid-set-name', 'Invalid set name', valid.reason)
+
+   const kid = decodeURIComponent(getRouterParam(event, 'kid') ?? '')
+   return mutateKey(event, valid.name, kid, entry =>
+      entry.revokedAt
+         ? { error: 'Key is already revoked' }
+         : { entry: { ...entry, revokedAt: new Date().toISOString() } })
+})

@@ -1,0 +1,20 @@
+declare global {
+   type SetSummary = { setName: string, description: string, keyCount: number, collision: boolean }
+
+   type SetListResponse = { sets: SetSummary[], continuationToken: string | null }
+
+   type KeyView = KeyEntry & { lifecycle: KeyLifecycle, served: boolean }
+
+   type SetDetailResponse = { setName: string, description: string, keys: KeyView[] }
+
+   type GenerateResponse = {
+      kid: string
+      publicJwk: PublicJwk
+      privateJwk: Record<string, unknown>
+      privatePkcs8: string
+   }
+
+   type MeResponse = { oid: string, name: string, email: string | null }
+}
+
+export {}

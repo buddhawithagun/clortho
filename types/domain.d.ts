@@ -1,0 +1,52 @@
+declare global {
+   type KeyAlg = 'RS256' | 'ES256' | 'EdDSA'
+
+   type PublicJwk = {
+      kty: string
+      kid: string
+      use: 'sig'
+      alg: KeyAlg
+      n?: string
+      e?: string
+      crv?: string
+      x?: string
+      y?: string
+   }
+
+   type KeyLifecycle = 'active' | 'retiring' | 'retired' | 'revoked'
+
+   type KeyEntry = {
+      jwk: PublicJwk
+      createdAt: string
+      createdBy: string
+      owner: string
+      retireAt?: string
+      revokedAt?: string
+   }
+
+   type SetDoc = {
+      id: string
+      setName: string
+      description?: string
+      keys: KeyEntry[]
+      deletedAt?: string
+      deletedBy?: string
+      _etag?: string
+   }
+
+   type Principal = {
+      oid: string
+      tid: string
+      name: string
+      email?: string
+   }
+
+   type ProblemDetail = {
+      type: string
+      title: string
+      status: number
+      detail?: string
+   }
+}
+
+export {}

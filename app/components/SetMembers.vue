@@ -7,12 +7,13 @@
             class="underline decoration-dotted underline-offset-2 hover:text-indigo-600 dark:hover:text-indigo-400">
             {{ owner.name }}</a>
          <span v-else>{{ owner?.name ?? 'none' }}</span>
-         <span class="ml-2 font-medium text-slate-600 dark:text-slate-300">Admins</span>
+         <TransferOwner v-if="canManage" :set-name="setName" :owner="owner" :admins="admins" :keys="keys" @saved="emit('saved')" />
+      </div>
+      <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+         <span class="font-medium text-slate-600 dark:text-slate-300">Admins</span>
          <span v-if="!admins.length && !editing">none</span>
          <template v-if="!editing">
-            <span
-               v-for="a in admins" :key="label(a)"
-               class="rounded-full bg-slate-500/10 px-2 py-0.5 ring-1 ring-slate-500/30">{{ label(a) }}</span>
+            <span v-for="a in admins" :key="label(a)" class="rounded-full bg-slate-500/10 px-2 py-0.5 ring-1 ring-slate-500/30">{{ label(a) }}</span>
             <button
                v-if="canManage" class="inline-flex items-center gap-1 transition-colors duration-200 hover:text-indigo-600 dark:hover:text-indigo-400"
                title="Edit set admins" aria-label="Edit set admins" @click="begin">

@@ -14,10 +14,18 @@ export const setOwner = (doc: SetDoc): SetMember | null => {
 /** True when the principal is a sysadmin, the set owner, or a listed set admin. */
 export const canManageSet = (principal: Principal, doc: SetDoc): boolean => {
    const
-      match = (ref: SetMemberRef) => Boolean(
-         ref.id && ref.id === ownershipId(principal) ||
-         ref.email && principal.emailVerified && principal.email &&
-            ref.email.toLowerCase() === principal.email.toLowerCase()),
+      match = matches(principal),
       owner = setOwner(doc)
    return isSysadmin(principal) || Boolean(owner && match(owner)) || Boolean(doc.admins?.some(match))
 }
+
+/** True when the principal is a sysadmin or the current set owner. */
+export const isSetOwner = (principal: Principal, doc: SetDoc): boolean => {
+   const owner = setOwner(doc)
+   return isSysadmin(principal) || Boolean(owner && matches(principal)(owner))
+}
+
+const matches = (principal: Principal) => (ref: SetMemberRef): boolean => Boolean(
+   ref.id && ref.id === ownershipId(principal) ||
+   ref.email && principal.emailVerified && principal.email &&
+      ref.email.toLowerCase() === principal.email.toLowerCase())

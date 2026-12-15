@@ -18,6 +18,12 @@
                v-model="when" type="datetime-local"
                class="mt-1 block w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
          </label>
+         <label class="mt-2 block text-sm">
+            Reason <span class="text-xs text-slate-400">(optional)</span>
+            <input
+               v-model="reason" type="text" maxlength="280" placeholder="e.g. scheduled rotation"
+               class="mt-1 block w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+         </label>
          <p v-if="preview" aria-live="polite" class="mt-2 text-xs text-amber-600 dark:text-amber-400">{{ preview }}</p>
          <p v-if="error" role="alert" class="mt-2 text-xs text-rose-600 dark:text-rose-400">{{ error }}</p>
          <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
@@ -54,6 +60,7 @@ const
    openKid = useState<string | null>('retire-dialog-open', () => null),
    open = computed({ get: () => openKid.value === kid, set: v => openKid.value = v ? kid : null }),
    when = ref(''),
+   reason = ref(''),
    busy = ref(false),
    error = ref(''),
    preview = computed(() => {
@@ -80,7 +87,7 @@ const
 
    confirm = () => send(() => adminFetch(`/api/admin/sets/${setName}/keys/${encodeURIComponent(kid)}/retire`, {
       method: 'POST',
-      body: { retireAt: new Date(when.value).toISOString() }
+      body: { retireAt: new Date(when.value).toISOString(), ...reason.value.trim() && { reason: reason.value } }
    })),
 
    cancelRetire = () => send(() => adminFetch(`/api/admin/sets/${setName}/keys/${encodeURIComponent(kid)}/retire`, { method: 'DELETE' }))

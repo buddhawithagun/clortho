@@ -71,7 +71,11 @@
                         :href="`mailto:${k.owner}?subject=Private key request: ${setName} / ${k.jwk.kid}`"
                         :title="`Email ${k.owner} to request the private key`">{{ k.ownerName ?? k.owner }}</a>
                      <template v-else>{{ k.ownerName ?? k.owner }}</template>
-                     <template v-if="k.retireAt"> · leaves JWKS {{ shortDate(k.retireAt) }}</template>
+                     <template v-if="k.retireAt"> · {{ k.lifecycle === 'retired' ? 'left' : 'leaves' }} JWKS {{ shortDate(k.retireAt) }}</template>
+                     <template v-if="k.revokedAt"> · revoked {{ shortDate(k.revokedAt) }}</template>
+                  </p>
+                  <p v-if="k.revokeReason ?? k.retireReason" class="mt-1 text-xs italic text-slate-500 dark:text-slate-400">
+                     “{{ k.revokeReason ?? k.retireReason }}”
                   </p>
                </div>
                <div v-if="live(k)" class="flex shrink-0 gap-2">

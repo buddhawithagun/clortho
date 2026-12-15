@@ -10,5 +10,5 @@ export default defineEventHandler(async event => {
             ? { error: 'Key has no scheduled retirement' }
             : new Date(entry.retireAt) <= new Date()
                ? { error: 'Key is already retired; generate a new key instead of republishing it' }
-               : (({ retireAt, ...rest }) => ({ entry: rest }))(entry))
+               : (({ retireAt, retireReason, ...rest }) => ({ entry: rest }))(entry))
 })

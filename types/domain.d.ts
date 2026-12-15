@@ -22,7 +22,9 @@ declare global {
       owner: string
       ownerName?: string
       retireAt?: string
+      retireReason?: string
       revokedAt?: string
+      revokeReason?: string
    }
 
    type SetDoc = {

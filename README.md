@@ -277,5 +277,5 @@ and the client's local reveal state.
 
 ## License
 
-By Joshua Faulkenberry. See [LICENSE.md](LICENSE.md) for the Kopimi license, including
+See [LICENSE.md](LICENSE.md) for the Kopimi license, including
 commercial-use attribution and redistribution requirements.

@@ -1,7 +1,25 @@
 {
    "name": "clortho",
+   "description": "Public JWKS endpoints and an admin console for generating, retiring, and revoking signing keys.",
+   "keywords": [
+      "jwks",
+      "jose",
+      "jwt",
+      "key-management",
+      "nuxt"
+   ],
+   "author": "Joshua Faulkenberry <j@joshuafaulkenberry.com> (https://joshuafaulkenberry.com/)",
+   "license": "Kopimi",
    "private": true,
    "type": "module",
+   "repository": {
+      "type": "git",
+      "url": "git+https://github.com/faulkj/clortho.git"
+   },
+   "homepage": "https://github.com/faulkj/clortho#readme",
+   "bugs": {
+      "url": "https://github.com/faulkj/clortho/issues"
+   },
    "engines": {
       "node": ">=26"
    },
@@ -10,7 +28,6 @@
       "build": "nuxt build",
       "preview": "node .output/server/index.mjs",
       "typecheck": "nuxt typecheck",
-      "test": "vitest run",
       "postinstall": "nuxt prepare"
    },
    "dependencies": {

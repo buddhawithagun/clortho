@@ -1,66 +1,61 @@
-# Clortho
+# Clortho (The Keymaster)
 
-The keymaster. One Nuxt app serving public JWKS endpoints and an admin console for manual
+[![CI](https://img.shields.io/github/actions/workflow/status/faulkj/clortho/ci.yml?branch=main&label=CI)](https://github.com/faulkj/clortho/actions/workflows/ci.yml)
+[![Node.js >=26](https://img.shields.io/badge/Node.js-%3E%3D26-5FA04E?logo=nodedotjs&logoColor=white)](package.json)
+[![Nuxt 4.7.1](https://img.shields.io/badge/Nuxt-4.7.1-00DC82?logo=nuxt&logoColor=white)](package.json)
+[![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](package.json)
+[![License: Kopimi](https://img.shields.io/badge/License-Kopimi-blue)](LICENSE.md)
+
+One Nuxt app serving public JWKS endpoints and an admin console for manual
 key lifecycle operations. Private keys are returned exactly once at generation and never
 persisted.
 
 ## Contents
 
-- [I need to…](#i-need-to)
+- [Quick start](#quick-start)
 - [Sign-in and admin access](#sign-in-and-admin-access)
   - [Who can administer keys](#who-can-administer-keys)
-- [Deployment (Azure Linux App Service)](#deployment-azure-linux-app-service)
-  - [Staging verification gates](#staging-verification-gates-before-production-approval)
+- [Storage](#storage)
+- [Usage](#usage)
+  - [Serve keys to a verifier](#serve-keys-to-a-verifier)
+  - [Generate a key](#generate-a-key)
+  - [Retire a key](#retire-a-key-planned-rotation)
+  - [Revoke a key](#revoke-a-key-compromise)
+  - [Rename or delete a set](#rename-or-delete-a-set)
+  - [Handle an unknown outcome](#handle-an-unknown-outcome)
+- [Build and deployment](#build-and-deployment)
+  - [Azure Linux App Service](#azure-linux-app-service)
+  - [Staging verification](#staging-verification)
 - [Operational notes](#operational-notes)
 - [Theming](#theming)
 - [Architecture](#architecture)
+- [License](#license)
 
-## I need to…
+## Quick start
 
-**Serve keys to a verifier** → point it at `GET /{set}/.well-known/jwks.json` (anonymous,
-CORS `*`, cacheable ≤300s, cache window shrinks near retirement deadlines). Verifiers that
-resolve keys from an issuer (Azure API Management `validate-jwt`, .NET `Authority`) use
-`GET /{set}/.well-known/openid-configuration`, which returns `issuer` and `jwks_uri`.
-Both URLs are shown with copy buttons on the set's admin page.
+Requires **Node.js 26 or newer**. The default setup uses Microsoft Entra sign-in and SQLite.
 
-**Generate a key** → `/admin/{set}` → pick RS256 (RSA 3072), ES256 (P-256), or EdDSA
-(Ed25519), Generate. The key is recorded as owned by the signed-in user. Copy the private key immediately: it is shown
-once and cannot be recovered. First generation creates the set.
-
-**Retire a key (planned rotation)** → confirm the replacement key is published and visible,
-verifier caches have refreshed, and the signer has cut over. Then Retire → enter a future UTC
-timestamp covering last old-key issuance + max token lifetime + clock skew. The key stays in
-the JWKS until that deadline.
-
-**Revoke a key (compromise)** → Revoke removes it from the JWKS at the next origin read.
-Verifiers holding cached JWKS may trust it until their caches expire; cache TTL does not
-bound total propagation across instances.
-
-**The UI said "outcome unknown"** → the request may or may not have completed. Refresh the
-key list and reconcile by creation time and creator. If a key was published whose private
-half you never received, revoke it. Never regenerate blindly.
-
-**Rename or delete a set** → click the pencil next to the set name to rename it; the name is
-checked for availability as you type. The JWKS URL moves with the name, so update verifiers.
-Delete is at the bottom of the set page and requires typing the name. Deleted sets are kept
-as tombstones and their names become available again.
-
-**Run it locally** →
 ```sh
 npm install
-cp .env.example .env   # configure provider credentials, admin allowlists, and NUXT_APP_SECRET
+cp .env.example .env
+```
+
+Before starting, fill in these values in `.env`:
+
+- `MICROSOFT_CLIENT_ID`, `MICROSOFT_TENANT_ID`, and `MICROSOFT_CLIENT_SECRET` from your app registration.
+- `ADMIN_GROUPS`: comma-separated Entra group **Object IDs**, not display names. Empty allowlists deny access.
+- `NUXT_APP_SECRET`: generate a value with `openssl rand -base64 32` and keep it stable.
+
+Register `http://localhost:3000/auth/microsoft` as a **Web** redirect URI and configure the
+Microsoft Graph delegated permission **`User.Read`**. It covers the signed-in user's profile,
+our group-membership check, and their photo; tenant consent policy may require admin approval.
+
+```sh
 npm run dev
 ```
-Without `COSMOS_ENDPOINT` the app stores sets in SQLite (`.data/clortho.sqlite`). To use the
-Cosmos emulator instead:
-```sh
-docker compose -f docker-compose.emulator.yml up -d
-node scripts/provision.mjs   # creates the jwks database and sets container (PK /id)
-```
-then uncomment the `COSMOS_*` lines in `.env`.
 
-**Run tests** → `npm test` (units). With `COSMOS_ENDPOINT`/`COSMOS_KEY` set and the emulator
-up, integration tests (etag races, capacity, pagination) run too.
+Open `http://localhost:3000/admin` and sign in with an account in an allowed group.
+For another provider or storage backend, use the configuration sections below.
 
 ## Sign-in and admin access
 
@@ -126,7 +121,77 @@ Google/GitHub use supported provider photo hosts; OIDC/Okta use initials.
 `ADMIN_GROUPS`). Existing sessions require signing in again. Keep `NUXT_APP_SECRET` stable.
 Existing Microsoft key ownership is retained; changing providers does not transfer ownership.
 
-## Deployment (Azure Linux App Service)
+## Storage
+
+Without `COSMOS_ENDPOINT`, sets are stored in SQLite at `.data/clortho.sqlite`.
+Set `SQLITE_PATH` to change the location; keep that file on persistent storage for deployment.
+
+To use the Cosmos emulator, uncomment the `COSMOS_*` values in `.env`, then run:
+
+```sh
+docker compose -f docker-compose.emulator.yml up -d
+node scripts/provision.mjs
+```
+
+Provisioning creates the `jwks` database and `sets` container with partition key `/id`.
+For hosted Cosmos DB, set `COSMOS_ENDPOINT` and optionally `COSMOS_DATABASE` and
+`COSMOS_CONTAINER`. Use `COSMOS_KEY` for key authentication or omit it for managed identity
+in Azure, with a Cosmos data-plane role as described below.
+
+## Usage
+
+### Serve keys to a verifier
+
+Point verifiers at `GET /{set}/.well-known/jwks.json` (anonymous, CORS `*`, cacheable ≤300s;
+the cache window shrinks near retirement deadlines). Verifiers that resolve keys from an
+issuer (Azure API Management `validate-jwt`, .NET `Authority`) use
+`GET /{set}/.well-known/openid-configuration`, which returns `issuer` and `jwks_uri`.
+Both URLs are shown with copy buttons on the set's admin page.
+
+### Generate a key
+
+Open `/admin/{set}`, pick RS256 (RSA 3072), ES256 (P-256), or EdDSA (Ed25519), then Generate.
+The key is recorded as owned by the signed-in user. **Copy the private key immediately:**
+it is shown once and cannot be recovered. First generation creates the set.
+
+### Retire a key (planned rotation)
+
+Confirm the replacement key is published and visible, verifier caches have refreshed, and
+the signer has cut over. Then Retire and enter a future UTC timestamp covering last old-key
+issuance + max token lifetime + clock skew. The key stays in the JWKS until that deadline.
+
+### Revoke a key (compromise)
+
+Revoke removes it from the JWKS at the next origin read. Verifiers holding cached JWKS may
+trust it until their caches expire; cache TTL does not bound total propagation across instances.
+
+### Rename or delete a set
+
+Click the pencil next to the set name to rename it; the name is checked for availability as
+you type. The JWKS URL moves with the name, so update verifiers. Delete is at the bottom of
+the set page and requires typing the name. Deleted sets are kept as tombstones and their
+names become available again.
+
+### Handle an unknown outcome
+
+If the UI says "outcome unknown", the request may or may not have completed. Refresh the
+key list and reconcile by creation time and creator. If a key was published whose private
+half you never received, revoke it. Never regenerate blindly.
+
+## Build and deployment
+
+```sh
+npx vue-tsc --noEmit -p .nuxt/tsconfig.json
+npx vue-tsc --noEmit -p .nuxt/tsconfig.server.json
+npm run build
+node .output/server/index.mjs
+```
+
+Set production environment variables in the host's configuration, including provider
+credentials, an admin allowlist, and `NUXT_APP_SECRET`. Register the production OAuth callback
+and verify the [request URL and proxy requirements](#sign-in-and-admin-access).
+
+### Azure Linux App Service
 
 - Start command: `node .output/server/index.mjs`. `NITRO_PORT` overrides `PORT`.
 - Sign-in is handled by the app, not Easy Auth. Configure the provider, callback, and
@@ -138,7 +203,8 @@ Existing Microsoft key ownership is retained; changing providers does not transf
 - Health check path: `/healthz` (process liveness only; it does not probe Cosmos). Enable
   Always On. Verify the proxy exposes the public HTTPS request URL as described above.
 
-### Staging verification gates (before production approval)
+### Staging verification
+
 1. Sign in, including a guest account if applicable; confirm the account menu shows the
   right name and user ID. Verify allowed and denied accounts, and that empty allowlists deny access.
 2. Inspect the session cookie attributes (`HttpOnly`, `Secure`, `SameSite`). Replay an
@@ -209,5 +275,7 @@ filters by lifecycle at read time, computes a content ETag, and caps cache fresh
 nearest retirement deadline. Private material exists only in the generation response body
 and the client's local reveal state.
 
-Quality gates: `npm run build`, `npx vue-tsc --noEmit -p .nuxt/tsconfig.json`,
-`npx vue-tsc --noEmit -p .nuxt/tsconfig.server.json`, `npm test`.
+## License
+
+By Joshua Faulkenberry. See [LICENSE.md](LICENSE.md) for the Kopimi license, including
+commercial-use attribution and redistribution requirements.

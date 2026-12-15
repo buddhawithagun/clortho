@@ -31,7 +31,7 @@
       "postinstall": "nuxt prepare"
    },
    "dependencies": {
-      "@azure/cosmos": "^4.10.3",
+      "@azure/cosmos": "^4.10.4",
       "@azure/identity": "^4.14.1",
       "jose": "^6.3.1",
       "nuxt": "4.7.1",

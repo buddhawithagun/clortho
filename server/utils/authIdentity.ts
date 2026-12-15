@@ -18,13 +18,18 @@ export const authIdentity = (config: AuthConfig, profile: Record<string, unknown
    if (!Array.isArray(groups) && groups !== undefined ||
       Array.isArray(groups) && (groups.length > 100 || !groups.every(group => Boolean(text(group)))))
       throw createError({ statusCode: 401, statusMessage: 'Invalid groups' })
+   // Graph mail/UPN are directory attributes, not verified-email claims; trusting them is a
+   // single-tenant policy decision the deployment must opt into via TRUST_TENANT_EMAILS.
+   const microsoftEmail = text(profile.mail) ?? text(profile.userPrincipalName)
    return {
       provider: config.provider,
       id,
       issuer: config.issuer,
       name: text(microsoft ? profile.displayName : profile.name) ?? text(profile.login) ?? id,
-      email: microsoft ? text(profile.mail) ?? text(profile.userPrincipalName) : email,
-      emailVerified: !microsoft && profile.email_verified === true && Boolean(email),
+      email: microsoft ? microsoftEmail : email,
+      emailVerified: microsoft
+         ? ['1', 'true'].includes(process.env.TRUST_TENANT_EMAILS ?? '') && Boolean(microsoftEmail)
+         : profile.email_verified === true && Boolean(email),
       groups: Array.isArray(groups) ? groups as string[] : []
    }
 }

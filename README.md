@@ -100,11 +100,12 @@ and combined with OR: matching any supported rule grants access.
 | `ADMIN_DOMAINS` | Exact verified email domains, case-insensitive; bare domains such as `example.com`, no wildcards or implicit subdomains |
 | `ADMIN_GROUPS` | Exact case-sensitive group identifiers |
 
-**Microsoft currently supports group authorization only.** Set `ADMIN_GROUPS` to lowercase
+**Microsoft supports group authorization by default.** Set `ADMIN_GROUPS` to lowercase
 Entra group object GUIDs; transitive membership is checked through Graph. Graph mail/UPN
-fields are display information, not verified-email claims, so `ADMIN_EMAILS` and
-`ADMIN_DOMAINS` alone cannot grant Microsoft access. Tenant sign-in or app assignment alone
-does not grant access either.
+fields are directory attributes, not verified-email claims, so by default `ADMIN_EMAILS` and
+`ADMIN_DOMAINS` cannot grant Microsoft access. Because sign-in is pinned to a single tenant,
+a deployment that trusts its own directory may set `TRUST_TENANT_EMAILS=1` to let email and
+domain rules match Entra mail/UPN. Tenant sign-in or app assignment alone never grants access.
 
 OIDC/Okta require a `groups` array in userinfo for group rules, or boolean `email_verified: true`
 for email/domain rules. Configure these claims at the provider; requesting a scope alone

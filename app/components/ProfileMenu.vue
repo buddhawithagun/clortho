@@ -24,18 +24,10 @@
                </span>
                <span class="min-w-0">
                   <span class="block truncate text-sm font-medium text-slate-900 dark:text-white">{{ me?.name ?? '…' }}</span>
-                  <span class="block truncate text-xs text-slate-500 dark:text-slate-400">{{ me?.email ?? me?.oid ?? '' }}</span>
+                  <span class="block truncate text-xs text-slate-500 dark:text-slate-400">{{ me?.email ?? me?.id ?? '' }}</span>
                </span>
             </div>
             <div class="px-3 pb-2"><ThemeSlider /></div>
-            <div class="my-1 border-t border-slate-200 dark:border-white/10" />
-            <button :class="itemCls" role="menuitem" title="Copy your Entra object id" @click="copyId">
-               {{ copied ? 'Copied' : 'Copy user id' }}
-            </button>
-            <button :class="[itemCls, 'flex items-center justify-between']" role="menuitem" aria-keyshortcuts="Control+K" @click="openPalette">
-               Command palette
-               <kbd class="rounded border border-slate-200 px-1.5 py-0.5 text-[10px] text-slate-500 dark:border-white/10 dark:text-slate-400">Ctrl K</kbd>
-            </button>
             <div class="my-1 border-t border-slate-200 dark:border-white/10" />
             <button
                class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-rose-600 transition-colors duration-200 hover:bg-rose-500/10 dark:text-rose-400"
@@ -49,14 +41,11 @@
 
 <script setup lang="ts">
 const
-   itemCls = 'w-full rounded-xl px-3 py-2 text-left text-sm text-slate-700 transition-colors duration-200 hover:bg-indigo-500/10 dark:text-slate-200',
    photoSrc = '/api/admin/photo',
    open = ref(false),
    photoOk = ref(false),
-   copied = ref(false),
    root = ref<HTMLElement>(),
    me = ref<MeResponse>(),
-   palette = useState('palette-open', () => false),
    initials = computed(() => {
       const
          raw = me.value?.name ?? '?',
@@ -64,21 +53,9 @@ const
       return `${words[0]?.[0] ?? ''}${words.length > 1 ? words.at(-1)![0] : ''}`.toUpperCase()
    }),
 
-   copyId = async () => {
-      if (!me.value) return
-      await navigator.clipboard.writeText(me.value.oid)
-      copied.value = true
-      setTimeout(() => { copied.value = false }, 1500)
-   },
-
-   openPalette = () => {
-      open.value = false
-      palette.value = true
-   },
-
    signOut = async () => {
-      await $fetch('/api/_auth/session', { method: 'DELETE' })
-      location.assign(`https://login.microsoftonline.com/common/oauth2/v2.0/logout?post_logout_redirect_uri=${encodeURIComponent(`${location.origin}/admin`)}`)
+      await $fetch('/api/_auth/session', { method: 'DELETE', headers: { 'content-type': 'application/json' } })
+      location.assign('/signed-out')
    },
 
    onDocClick = (e: MouseEvent) => {

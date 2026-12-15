@@ -6,11 +6,11 @@ export default defineEventHandler(async event => {
    if (body?.confirm !== valid.name)
       return problem(event, 400, 'confirmation-required', 'Type the set name to confirm deletion')
 
-   const { oid } = event.context.principal!
+   const owner = ownershipId(event.context.principal!)
    try {
-      const doc = await readOwnSet(valid.name, oid)
+      const doc = await readOwnSet(valid.name, owner)
       if (!doc?._etag) return problem(event, 404, 'unknown-set', 'Set not found')
-      await deleteSet(doc, doc._etag, oid)
+      await deleteSet(doc, doc._etag, owner)
       setResponseStatus(event, 204)
       return null
    } catch (e) {

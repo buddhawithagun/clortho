@@ -1,4 +1,11 @@
-export default defineNuxtRouteMiddleware(to => {
-   if (!to.path.startsWith('/admin') || useUserSession().loggedIn.value) return
-   return navigateTo('/auth/microsoft', { external: true })
+export default defineNuxtRouteMiddleware(async to => {
+   if (!to.path.startsWith('/admin') || import.meta.server) return
+   if (!useUserSession().loggedIn.value) return navigateTo('/auth/login', { external: true })
+   try {
+      await $fetch('/api/admin/me')
+   } catch (error) {
+      const status = (error as { statusCode?: number }).statusCode
+      if (status === 401) return navigateTo('/auth/login', { external: true })
+      throw createError({ statusCode: status ?? 503, statusMessage: 'Administrator access unavailable' })
+   }
 })

@@ -9,7 +9,7 @@ export default defineEventHandler(async event => {
    if (to.name === valid.name) return problem(event, 400, 'same-name', 'New name matches the current name')
 
    try {
-      const doc = await readOwnSet(valid.name, event.context.principal!.oid)
+      const doc = await readOwnSet(valid.name, ownershipId(event.context.principal!))
       if (!doc?._etag) return problem(event, 404, 'unknown-set', 'Set not found')
       await renameSet(doc, doc._etag, to.name)
       return { setName: to.name }

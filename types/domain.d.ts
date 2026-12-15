@@ -35,10 +35,13 @@ declare global {
    }
 
    type Principal = {
-      oid: string
-      tid: string
+      provider: AuthProvider
+      id: string
+      issuer: string
       name: string
       email?: string
+      emailVerified: boolean
+      groups: string[]
    }
 
    type ProblemDetail = {

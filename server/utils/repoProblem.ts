@@ -10,7 +10,7 @@ export const repoProblem = (event: H3Event, e: unknown) => {
    if (e.code === 'taken') return problem(event, 409, 'name-taken', 'Name already in use', e.message)
    if (e.code === 'conflict') return problem(event, 409, 'conflict', 'Set was modified concurrently; refresh and retry')
    const
-      me = event.context.principal?.oid,
+      me = event.context.principal && ownershipId(event.context.principal),
       others = e.docs.map(creatorOf).filter(c => c.createdBy !== me),
       names = others.map(c => `${c.owner} (${new Date(c.createdAt).toLocaleString()})`).join(' and '),
       mine = others.length < e.docs.length

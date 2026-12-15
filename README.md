@@ -4,6 +4,17 @@ The keymaster. One Nuxt app serving public JWKS endpoints and an admin console f
 key lifecycle operations. Private keys are returned exactly once at generation and never
 persisted.
 
+## Contents
+
+- [I need to…](#i-need-to)
+- [Sign-in and admin access](#sign-in-and-admin-access)
+  - [Who can administer keys](#who-can-administer-keys)
+- [Deployment (Azure Linux App Service)](#deployment-azure-linux-app-service)
+  - [Staging verification gates](#staging-verification-gates-before-production-approval)
+- [Operational notes](#operational-notes)
+- [Theming](#theming)
+- [Architecture](#architecture)
+
 ## I need to…
 
 **Serve keys to a verifier** → point it at `GET /{set}/.well-known/jwks.json` (anonymous,
@@ -37,7 +48,7 @@ as tombstones and their names become available again.
 **Run it locally** →
 ```sh
 npm install
-cp .env.example .env   # fill in the Entra app registration and NUXT_APP_SECRET
+cp .env.example .env   # configure provider credentials, admin allowlists, and NUXT_APP_SECRET
 npm run dev
 ```
 Without `COSMOS_ENDPOINT` the app stores sets in SQLite (`.data/clortho.sqlite`). To use the
@@ -51,23 +62,85 @@ then uncomment the `COSMOS_*` lines in `.env`.
 **Run tests** → `npm test` (units). With `COSMOS_ENDPOINT`/`COSMOS_KEY` set and the emulator
 up, integration tests (etag races, capacity, pagination) run too.
 
+## Sign-in and admin access
+
+Set `AUTH_PROVIDER` to `microsoft` (default), `oidc`, `okta`, `google`, or `github`.
+`/auth/login` uses that provider; other provider routes are disabled. Configure credentials
+for only the selected provider in `.env` locally or environment settings in production.
+No source changes are needed to change providers or allowlists.
+
+Callback URLs and admin/logout same-origin checks use the incoming request URL; no origin
+setting is required. HTTPS is required except on `localhost`, `127.0.0.1`, or `[::1]`.
+Register the exact callback `{site-origin}/auth/{AUTH_PROVIDER}` with the provider.
+
+Forwarded host/protocol headers are ignored. A reverse proxy must preserve the public `Host`
+and use HTTPS upstream (or TLS passthrough), unless a trusted server adapter supplies the
+external request URL. TLS termination with plain HTTP upstream is not supported for public
+hosts. Restrict accepted hosts at ingress and prevent direct backend access; OAuth callbacks
+must remain exact registered URLs, not wildcards.
+
+| Provider | Required environment variables | Callback path |
+|---|---|---|
+| `microsoft` | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_TENANT_ID` | `/auth/microsoft` |
+| `oidc` | `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_ISSUER` | `/auth/oidc` |
+| `okta` | `OKTA_CLIENT_ID`, `OKTA_CLIENT_SECRET`, `OKTA_ISSUER` | `/auth/okta` |
+| `google` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `/auth/google` |
+| `github` | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `/auth/github` |
+
+Microsoft requires a lowercase tenant GUID, not `common`, `organizations`, or a domain,
+and requests `User.Read`. OIDC/Okta issuers must be exact HTTPS URLs without trailing slashes,
+queries, or fragments. Discovery must return the same issuer, with authorization, token,
+and userinfo endpoints on that issuer's origin. OIDC/Okta/Google request `openid profile email`;
+`OIDC_SCOPES`, `OKTA_SCOPES`, and `GOOGLE_SCOPES` add whitespace-separated scopes.
+GitHub requests `read:user user:email`.
+
+### Who can administer keys
+
+**Empty allowlists deny everyone, including Microsoft users.** Rules are comma-separated
+and combined with OR: matching any supported rule grants access.
+
+| Setting | Matching |
+|---|---|
+| `ADMIN_EMAILS` | Exact verified email addresses, case-insensitive |
+| `ADMIN_DOMAINS` | Exact verified email domains, case-insensitive; bare domains such as `example.com`, no wildcards or implicit subdomains |
+| `ADMIN_GROUPS` | Exact case-sensitive group identifiers |
+
+**Microsoft currently supports group authorization only.** Set `ADMIN_GROUPS` to lowercase
+Entra group object GUIDs; transitive membership is checked through Graph. Graph mail/UPN
+fields are display information, not verified-email claims, so `ADMIN_EMAILS` and
+`ADMIN_DOMAINS` alone cannot grant Microsoft access. Tenant sign-in or app assignment alone
+does not grant access either.
+
+OIDC/Okta require a `groups` array in userinfo for group rules, or boolean `email_verified: true`
+for email/domain rules. Configure these claims at the provider; requesting a scope alone
+does not supply them. Google uses verified email; GitHub fetches a verified email, preferring
+the primary address. Neither supports group rules.
+
+Sessions expire after eight hours. Each protected request rechecks the configured allowlists,
+but email/group claims are login-time snapshots: directory membership changes can take up to
+eight hours to affect access. Newly allowed Microsoft groups require signing in again.
+Sign-out clears the local session, not the provider's SSO session. Microsoft photos use Graph;
+Google/GitHub use supported provider photo hosts; OIDC/Okta use initials.
+
+**Upgrading an existing deployment:** configure an allowlist before rollout (Microsoft needs
+`ADMIN_GROUPS`). Existing sessions require signing in again. Keep `NUXT_APP_SECRET` stable.
+Existing Microsoft key ownership is retained; changing providers does not transfer ownership.
+
 ## Deployment (Azure Linux App Service)
 
 - Start command: `node .output/server/index.mjs`. `NITRO_PORT` overrides `PORT`.
-- Sign-in is Microsoft Entra OAuth handled by the app (`/auth/microsoft`), not Easy Auth.
-  Register an app with redirect URI `{origin}/auth/microsoft` and set the `MICROSOFT_*`
-  values. Anyone who can sign in to that tenant can administer keys; restrict access with
-  the app registration's assignment requirement.
+- Sign-in is handled by the app, not Easy Auth. Configure the provider, callback, and
+  administrator allowlists described above.
 - App Settings: see `.env.example`. `NUXT_APP_SECRET` must be stable across restarts and
   instances or sessions are lost. Omit `COSMOS_KEY` to use managed identity; grant the
   identity a Cosmos data-plane role (Data Contributor) on the database. Provision the `jwks`
   database and `sets` container (PK `/id`) via IaC before first start.
 - Health check path: `/healthz` (process liveness only; it does not probe Cosmos). Enable
-  Always On. Configure `ADMIN_ORIGIN` to the exact site origin.
+  Always On. Verify the proxy exposes the public HTTPS request URL as described above.
 
 ### Staging verification gates (before production approval)
 1. Sign in, including a guest account if applicable; confirm the account menu shows the
-   right name and object id.
+  right name and user ID. Verify allowed and denied accounts, and that empty allowlists deny access.
 2. Inspect the session cookie attributes (`HttpOnly`, `Secure`, `SameSite`). Replay an
    authenticated POST with correct/foreign/absent Origin; foreign and absent must get 403.
 3. Anonymous JWKS fetch works, admin API without a session → 401, admin page → sign-in redirect.

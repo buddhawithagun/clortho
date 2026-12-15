@@ -14,7 +14,13 @@ declare global {
       privatePkcs8: string
    }
 
-   type MeResponse = { oid: string, name: string, email: string | null }
+   type MeResponse = {
+      id: string
+      issuer: string
+      provider: AuthProvider
+      name: string
+      email: string | null
+   }
 }
 
 export {}

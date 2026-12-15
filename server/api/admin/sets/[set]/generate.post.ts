@@ -12,13 +12,13 @@ export default defineEventHandler(async event => {
       return problem(event, 400, 'invalid-description', `Description must be text up to ${MAX_DESCRIPTION} characters`)
 
    const
-      { oid, email, name } = event.context.principal!,
+      principal = event.context.principal!,
       { publicJwk, privateJwk, privatePkcs8, kid } = await generateKey(body.alg as KeyAlg),
       entry: KeyEntry = {
          jwk: publicJwk,
          createdAt: new Date().toISOString(),
-         createdBy: oid,
-         owner: email ?? name
+         createdBy: ownershipId(principal),
+         owner: principal.email ?? principal.name
       }
 
    try {

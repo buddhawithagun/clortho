@@ -15,20 +15,17 @@
          </span>
          </Transition>
       </div>
-      <div class="flex items-start justify-between gap-4">
-         <SetTitle :set-name="setName" :renamable="collision || (exists && canManage)" />
-         <VisibilityCheck :set-name="setName" />
-      </div>
+      <SetTitle :set-name="setName" :renamable="collision || (exists && canManage)" />
       <SetDescription
          v-if="detail" :key="String(exists)" v-model="description" :set-name="setName" :exists="exists"
          :editable="!exists || canManage" class="mt-3" />
       <SetMembers
          v-if="exists && detail" :set-name="setName" :owner="detail.owner" :admins="detail.admins"
-         :can-manage="detail.canManage" :keys="detail.keys" class="mt-3" @saved="refresh()" />
+         :can-manage="detail.canManage" :keys="detail.keys" @saved="refresh()" />
       <p v-if="!exists" class="mt-2 text-xs text-slate-500 dark:text-slate-400">
          New set: nothing is saved until the first key is generated.
       </p>
-      <PublicJwks v-if="exists && !collision" :set-name="setName" :version="detail" class="mt-4" />
+      <PublicJwks v-if="exists && !collision" :set-name="setName" :version="detail" class="mt-5" />
       <Transition name="fade">
       <p v-if="error" role="alert" class="mt-4 text-sm text-rose-600 dark:text-rose-400">{{ error }}</p>
       </Transition>

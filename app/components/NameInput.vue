@@ -14,8 +14,9 @@
             <span v-else-if="state === 'unavailable' || state === 'error'" class="text-rose-500">✕</span>
          </span>
       </div>
-      <p :id="statusId" aria-live="polite" class="mt-1 min-h-4 text-xs" :class="tone[state]">
-         {{ state === 'available' ? `/${target} is available` : reason }}
+      <p :id="statusId" aria-live="polite" class="mt-1 mb-2 min-h-4 text-xs" :class="tone[state]">
+         <span v-if="hint && state === 'idle'" class="text-amber-600 dark:text-amber-400">{{ hint }}</span>
+         <template v-else>{{ state === 'available' ? `/${target} is available` : reason }}</template>
       </p>
    </div> 
 </template>
@@ -25,8 +26,8 @@ const model = defineModel<string>({ required: true })
 const available = defineModel<boolean>('available', { default: false })
 
 const
-   { current, placeholder = 'set-name', large, label = 'Set name' } =
-      defineProps<{ current?: string, placeholder?: string, large?: boolean, label?: string }>(),
+   { current, placeholder = 'set-name', large, label = 'Set name', hint } =
+      defineProps<{ current?: string, placeholder?: string, large?: boolean, label?: string, hint?: string }>(),
    statusId = useId(),
    { state, reason, target, available: ok } = useNameCheck(model, current),
    field = useTemplateRef<HTMLInputElement>('field'),

@@ -1,7 +1,9 @@
 <template>
    <div class="min-w-0 flex-1">
+      <Transition name="fade" mode="out-in">
       <form v-if="editing" class="flex items-start gap-2" aria-label="Rename set" @submit.prevent="run" @keydown.esc="cancel">
-         <NameInput v-model="to" v-model:available="free" :current="setName" large label="New set name" class="min-w-0 flex-1" />
+         <NameInput v-model="to" v-model:available="free" :current="setName" large label="New set name" class="min-w-0 flex-1"
+            hint="The JWKS URL moves to the new name. Verifiers using the old URL must be updated." />
          <button
             :disabled="busy || !free" :aria-busy="busy" title="Rename (Enter)"
             class="mt-1.5 inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-3 py-1.5
@@ -13,7 +15,7 @@
             Cancel
          </button>
       </form>
-      <h1 v-else class="group flex items-center gap-2">
+      <h1 v-else class="group flex items-center gap-2 mb-4">
          <span class="truncate font-mono text-3xl font-semibold tracking-tight text-indigo-600 dark:text-indigo-400">{{ setName }}</span>
          <button
             v-if="renamable" aria-label="Rename set" title="Rename"
@@ -23,10 +25,10 @@
             <Icon name="lucide:pencil" class="size-5" />
          </button>
       </h1>
-      <p v-if="editing" class="mt-1 mb-3 text-xs text-amber-600 dark:text-amber-400">
-         The JWKS URL moves to the new name. Verifiers using the old URL must be updated.
-      </p>
+      </Transition>
+      <Transition name="fade">
       <p v-if="error" role="alert" class="mt-1 mb-3 text-sm text-rose-600 dark:text-rose-400">{{ error }}</p>
+      </Transition>
    </div>
 </template>
 
@@ -39,9 +41,7 @@ const
    busy = ref(false),
    error = ref(''),
 
-   hideVisibility = useState('visibility-hide', () => 0),
-
-   edit = () => (hideVisibility.value++, to.value = setName, error.value = '', editing.value = true),
+   edit = () => (to.value = setName, error.value = '', editing.value = true),
    cancel = () => editing.value = false,
 
    run = async () => {

@@ -5,7 +5,16 @@ declare global {
 
    type KeyView = KeyEntry & { lifecycle: KeyLifecycle, served: boolean }
 
-   type SetDetailResponse = { setName: string, description: string, keys: KeyView[] }
+   type SetDetailResponse = {
+      setName: string
+      description: string
+      keys: KeyView[]
+      owner: SetMember | null
+      admins: SetMemberRef[]
+      canManage: boolean
+   }
+
+   type MembersResponse = { owner: SetMember | null, admins: SetMemberRef[], canManage: boolean }
 
    type GenerateResponse = {
       kid: string

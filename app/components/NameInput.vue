@@ -17,7 +17,7 @@
       <p :id="statusId" aria-live="polite" class="mt-1 min-h-4 text-xs" :class="tone[state]">
          {{ state === 'available' ? `/${target} is available` : reason }}
       </p>
-   </div>
+   </div> 
 </template>
 
 <script setup lang="ts">

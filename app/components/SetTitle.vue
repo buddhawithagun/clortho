@@ -23,10 +23,10 @@
             <Icon name="lucide:pencil" class="size-5" />
          </button>
       </h1>
-      <p v-if="editing" class="mt-1 text-xs text-amber-600 dark:text-amber-400">
+      <p v-if="editing" class="mt-1 mb-3 text-xs text-amber-600 dark:text-amber-400">
          The JWKS URL moves to the new name. Verifiers using the old URL must be updated.
       </p>
-      <p v-if="error" role="alert" class="mt-1 text-sm text-rose-600 dark:text-rose-400">{{ error }}</p>
+      <p v-if="error" role="alert" class="mt-1 mb-3 text-sm text-rose-600 dark:text-rose-400">{{ error }}</p>
    </div>
 </template>
 

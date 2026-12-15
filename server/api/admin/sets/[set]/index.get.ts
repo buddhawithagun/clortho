@@ -8,7 +8,10 @@ export default defineEventHandler(async event => {
       return {
          setName: doc.setName,
          description: doc.description ?? '',
-         keys: doc.keys.map(k => ({ ...k, lifecycle: lifecycleAt(k, now), served: isServedAt(k, now) }))
+         keys: doc.keys.map(k => ({ ...k, lifecycle: lifecycleAt(k, now), served: isServedAt(k, now) })),
+         owner: setOwner(doc),
+         admins: doc.admins ?? [],
+         canManage: canManageSet(event.context.principal!, doc)
       }
    } catch (e) {
       return repoProblem(event, e)

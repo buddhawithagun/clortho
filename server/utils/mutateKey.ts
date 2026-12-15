@@ -10,6 +10,8 @@ export const mutateKey = async (
    try {
       const doc = await readSet(setName)
       if (!doc?._etag) return problem(event, 404, 'unknown-set', 'Set not found')
+      if (!canManageSet(event.context.principal!, doc))
+         return problem(event, 403, 'forbidden', 'Not a member of this set', 'Ask the set owner to add you, or contact a sysadmin.')
       const index = doc.keys.findIndex(k => k.jwk.kid === kid)
       if (index === -1) return problem(event, 404, 'unknown-key', 'Key not found')
       const result = mutate(doc.keys[index]!)

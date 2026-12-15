@@ -23,7 +23,10 @@ export default defineEventHandler(async event => {
       }
 
    try {
-      await persistEntry(valid.name, entry, description)
+      const existing = await readSet(valid.name)
+      if (existing && !canManageSet(principal, existing))
+         return problem(event, 403, 'forbidden', 'Not a member of this set', 'Ask the set owner to add you, or contact a sysadmin.')
+      await persistEntry(valid.name, entry, description, principal)
       await readSet(valid.name)
    } catch (e) {
       return repoProblem(event, e)
@@ -32,11 +35,15 @@ export default defineEventHandler(async event => {
 })
 
 /** Persists the SAME generated public key: create the set, or merge under etag with one reread retry. */
-const persistEntry = async (setName: string, entry: KeyEntry, description: string): Promise<void> => {
+const persistEntry = async (setName: string, entry: KeyEntry, description: string, principal: Principal): Promise<void> => {
    const existing = await readSet(setName)
    if (!existing) {
       try {
-         return await createSet({ id: randomUUID(), setName, ...description && { description }, keys: [entry] })
+         return await createSet({
+            id: randomUUID(), setName, ...description && { description }, keys: [entry],
+            owner: { id: ownershipId(principal), name: principal.name, email: principal.email },
+            admins: []
+         })
       } catch (e) {
          if (!(e instanceof RepoError && e.code === 'conflict')) throw e
       }

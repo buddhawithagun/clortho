@@ -27,11 +27,25 @@ declare global {
       revokeReason?: string
    }
 
+   type SetMember = {
+      id: string
+      name: string
+      email?: string
+   }
+
+   type SetMemberRef = {
+      id?: string
+      email?: string
+      name?: string
+   }
+
    type SetDoc = {
       id: string
       setName: string
       description?: string
       keys: KeyEntry[]
+      owner?: SetMember
+      admins?: SetMemberRef[]
       deletedAt?: string
       deletedBy?: string
       _etag?: string

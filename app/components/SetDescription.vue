@@ -1,11 +1,12 @@
 <template>
    <div>
       <textarea
-         ref="field" v-model="model" rows="2" maxlength="280" placeholder="What is this set for? Who signs with it?"
+         v-if="editable" ref="field" v-model="model" rows="2" maxlength="280" placeholder="What is this set for? Who signs with it?"
          aria-label="Set description" :aria-describedby="exists ? statusId : undefined"
          class="block w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none
             focus:ring-2 focus:ring-indigo-500/50 dark:border-white/10 dark:bg-slate-900" />
-      <p v-if="exists" :id="statusId" aria-live="polite" class="mt-1 min-h-4 text-xs" :class="error ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'">
+      <p v-else-if="model.trim()" class="text-sm text-slate-600 dark:text-slate-300">{{ model }}</p>
+      <p v-if="editable && exists" :id="statusId" aria-live="polite" class="mt-1 min-h-4 text-xs" :class="error ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'">
          {{ error || (busy || dirty ? 'Saving…' : shown ? 'Saved' : '') }}
       </p>
    </div>
@@ -13,7 +14,7 @@
 
 <script setup lang="ts">
 const
-   { setName, exists } = defineProps<{ setName: string, exists: boolean }>(),
+   { setName, exists, editable } = defineProps<{ setName: string, exists: boolean, editable: boolean }>(),
    field = useTemplateRef<HTMLTextAreaElement>('field'),
    statusId = useId(),
    model = defineModel<string>({ required: true }),
@@ -44,10 +45,10 @@ const
 let timer: ReturnType<typeof setTimeout> | undefined
 
 watch(model, () => {
-   if (!exists) return
+   if (!exists || !editable) return
    clearTimeout(timer)
    timer = setTimeout(save, 600)
 })
 onMounted(() => exists || field.value?.focus())
-onBeforeUnmount(() => exists && save())
+onBeforeUnmount(() => exists && editable && save())
 </script>

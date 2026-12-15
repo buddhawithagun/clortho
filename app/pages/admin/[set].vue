@@ -16,11 +16,12 @@
          </Transition>
       </div>
       <div class="flex items-start justify-between gap-4">
-         <SetTitle :set-name="setName" :renamable="collision || (exists && !!detail)" />
+         <SetTitle :set-name="setName" :renamable="collision || (exists && canManage)" />
          <VisibilityCheck :set-name="setName" />
       </div>
       <SetDescription
-         v-if="detail" :key="String(exists)" v-model="description" :set-name="setName" :exists="exists" class="mt-3" />
+         v-if="detail" :key="String(exists)" v-model="description" :set-name="setName" :exists="exists"
+         :editable="!exists || canManage" class="mt-3" />
       <SetMembers
          v-if="exists && detail" :set-name="setName" :owner="detail.owner" :admins="detail.admins"
          :can-manage="detail.canManage" :keys="detail.keys" class="mt-3" @saved="refresh()" />
@@ -33,7 +34,9 @@
       </Transition>
 
       <DeleteSet v-if="collision" :set-name="setName" collision class="mt-6" />
-      <GenerateKey v-else :set-name="setName" :description="exists ? undefined : description" class="mt-6" @done="refresh(true)" />
+      <GenerateKey
+         v-else-if="!exists || canManage" :set-name="setName" :description="exists ? undefined : description"
+         class="mt-6" @done="refresh(true)" />
       <Transition name="fade">
       <ChangeLens v-if="lens" :before="lens.before" :after="lens.after" class="mt-6" />
       </Transition>
@@ -53,13 +56,15 @@
          </Transition>
       </div>
       <TransitionGroup name="list" tag="ul" class="relative mt-3 space-y-4" aria-labelledby="keys-heading">
-         <KeyCard v-for="k in visibleKeys" :key="k.jwk.kid" :k="k" :set-name="setName" @done="refresh(true)" />
+         <KeyCard
+            v-for="k in visibleKeys" :key="k.jwk.kid" :k="k" :set-name="setName" :can-manage="canManage"
+            @done="refresh(true)" />
          <li v-if="!visibleKeys.length" key="empty" class="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
             {{ detail?.keys.length ? 'No active keys; all are retired or revoked.' : 'No keys in this set yet.' }}
          </li>
       </TransitionGroup>
 
-      <DeleteSet v-if="exists && detail" :set-name="setName" class="mt-10" />
+      <DeleteSet v-if="exists && canManage" :set-name="setName" class="mt-10" />
    </section>
 </template>
 
@@ -72,6 +77,7 @@ const
    showInactive = ref(false),
    retireTimer = ref<ReturnType<typeof setTimeout>>(),
    live = (k: KeyView) => k.lifecycle === 'active' || k.lifecycle === 'retiring',
+   canManage = computed(() => detail.value?.canManage ?? false),
    visibleKeys = computed(() => (detail.value?.keys ?? []).filter(k => showInactive.value || live(k))),
    inactiveCount = computed(() => (detail.value?.keys ?? []).filter(k => !live(k)).length)
 

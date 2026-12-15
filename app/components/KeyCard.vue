@@ -26,7 +26,7 @@
                “{{ k.revokeReason ?? k.retireReason }}”
             </p>
          </div>
-         <div v-if="live" class="flex shrink-0 gap-2">
+         <div v-if="live && canManage" class="flex shrink-0 gap-2">
             <RetireDialog :set-name="setName" :kid="k.jwk.kid" :retire-at="k.retireAt" @done="$emit('done')" />
             <RevokeButton :set-name="setName" :kid="k.jwk.kid" @done="$emit('done')" />
          </div>
@@ -36,7 +36,7 @@
 
 <script setup lang="ts">
 const
-   { k, setName } = defineProps<{ k: KeyView, setName: string }>(),
+   { k, setName, canManage } = defineProps<{ k: KeyView, setName: string, canManage: boolean }>(),
    live = computed(() => k.lifecycle === 'active' || k.lifecycle === 'retiring'),
    shortDate = (iso: string) => new Date(iso).toLocaleString(),
    pill = {

@@ -1,12 +1,13 @@
 <template>
    <span class="inline-flex flex-wrap items-center gap-2">
+      <Transition name="slide" mode="out-in">
       <button
          v-if="!editing"
-         class="inline-flex items-center gap-1 transition-colors duration-200 hover:text-indigo-600 dark:hover:text-indigo-400"
+         class="trigger inline-flex items-center gap-1 transition-colors duration-200 hover:text-indigo-600 dark:hover:text-indigo-400"
          title="Transfer ownership of this set" aria-label="Transfer ownership" @click="begin">
          <Icon name="lucide:arrow-right-left" /> Transfer
       </button>
-      <template v-else>
+      <span v-else class="inline-flex flex-wrap items-center gap-2">
          <input
             v-model="email" type="email" placeholder="new owner email" :list="listId" aria-label="New owner email"
             class="w-56 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs focus:outline-none
@@ -29,7 +30,8 @@
             class="rounded-lg border border-slate-300 px-2 py-1 text-xs transition-all duration-200
                hover:bg-slate-100 dark:border-white/10 dark:hover:bg-white/5"
             title="Keep current owner" @click="editing = false">Cancel</button>
-      </template>
+      </span>
+      </Transition>
       <span v-if="error" role="alert" class="text-xs text-rose-600 dark:text-rose-400">{{ error }}</span>
    </span>
 </template>

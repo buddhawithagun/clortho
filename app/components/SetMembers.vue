@@ -10,23 +10,23 @@
          <TransferOwner v-if="canManage" :set-name="setName" :owner="owner" :admins="admins" :keys="keys" @saved="emit('saved')" />
       </div>
       <div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-         <span class="font-medium text-slate-600 dark:text-slate-300">Admins</span>
+         <span class="font-medium text-slate-600 dark:text-slate-300 h-5">Admins</span>
          <span v-if="!admins.length && !editing">none</span>
-         <template v-if="!editing">
-            <span v-for="a in admins" :key="label(a)" class="rounded-full bg-slate-500/10 px-2 py-0.5 ring-1 ring-slate-500/30">{{ label(a) }}</span>
-            <button
-               v-if="canManage" class="inline-flex items-center gap-1 transition-colors duration-200 hover:text-indigo-600 dark:hover:text-indigo-400"
-               title="Edit set admins" aria-label="Edit set admins" @click="begin">
-               <Icon name="lucide:pencil" /> Edit
-            </button>
-         </template>
+         <span v-for="a in editing ? [] : admins" :key="label(a)" class="rounded-full bg-slate-500/10 px-2 py-0.5 ring-1 ring-slate-500/30">{{ label(a) }}</span>
+         <Transition name="swap">
+         <button
+            v-if="canManage && !editing" class="inline-flex items-center gap-1 transition-colors duration-200 hover:text-indigo-600 dark:hover:text-indigo-400"
+            title="Edit set admins" aria-label="Edit set admins" @click="begin">
+            <Icon name="lucide:pencil" /> Edit
+         </button>
+         </Transition>
       </div>
-      <div v-if="editing" class="mt-2 space-y-2">
+      <Transition name="slide-y">
+      <div v-if="editing" class="grid"><div class="min-h-0 space-y-2 pt-2">
          <div v-for="(a, i) in draft" :key="i" class="flex items-center gap-2 text-xs">
             <span class="rounded-full bg-slate-500/10 px-2 py-0.5 ring-1 ring-slate-500/30">{{ label(a) }}</span>
             <button
-               class="rounded-lg border border-rose-300 px-2 py-0.5 text-rose-600 transition-all duration-200 hover:bg-rose-50
-                  dark:border-rose-400/30 dark:text-rose-400 dark:hover:bg-rose-400/10"
+               class="rounded-lg border border-rose-300 px-2 py-0.5 text-rose-600 transition-all duration-200 hover:bg-rose-50 dark:border-rose-400/30 dark:text-rose-400 dark:hover:bg-rose-400/10"
                :title="`Remove ${label(a)}`" @click="draft.splice(i, 1)">Remove</button>
          </div>
          <div class="flex flex-wrap items-center gap-2">
@@ -61,7 +61,8 @@
                   hover:bg-slate-100 dark:border-white/10 dark:hover:bg-white/5"
                title="Discard changes" @click="editing = false">Cancel</button>
          </div>
-      </div>
+      </div></div>
+      </Transition>
    </div>
 </template>
 

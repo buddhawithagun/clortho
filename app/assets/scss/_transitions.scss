@@ -21,6 +21,58 @@ $out: cubic-bezier(0.22, 1, 0.36, 1);
    opacity: 0;
 }
 
+.slide-enter-active,
+.slide-leave-active {
+   transition: opacity 500ms $out, transform 500ms $out;
+}
+
+.slide-enter-from,
+.slide-leave-to {
+   opacity: 0;
+   transform: translateX(-1.5rem);
+}
+
+.slide-y-enter-active,
+.slide-y-leave-active {
+   transition: opacity 500ms $out, grid-template-rows 500ms $out;
+
+   > * {
+      overflow: hidden;
+   }
+}
+
+.slide-y-enter-from,
+.slide-y-leave-to {
+   opacity: 0;
+   grid-template-rows: 0fr;
+}
+
+.slide-y-enter-to,
+.slide-y-leave-from {
+   grid-template-rows: 1fr;
+}
+
+.swap-enter-active {
+   transition: opacity 400ms $out;
+}
+
+.swap-enter-from {
+   opacity: 0;
+}
+
+.slide-leave-active,
+.slide-y-leave-active {
+   transition-duration: 300ms;
+}
+
+.swap-leave-active {
+   display: none;
+}
+
+.trigger.slide-leave-active {
+   transition: none;
+}
+
 .list-move,
 .list-enter-active,
 .list-leave-active {

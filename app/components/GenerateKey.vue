@@ -30,13 +30,19 @@
             {{ busy ? 'Generating…' : 'Generate' }}
          </button>
       </form>
+      <Transition name="fade">
       <p v-if="error" role="alert" class="mt-2 text-sm text-rose-600 dark:text-rose-400">{{ error }}</p>
+      </Transition>
+      <Transition name="fade">
       <p v-if="unknown" role="alert" class="mt-2 text-sm text-amber-600 dark:text-amber-400">
          Outcome unknown: the request may or may not have completed. Refresh the key list and
          reconcile by creation time. If an abandoned key was published, revoke it. Private
          material cannot be recovered.
       </p>
+      </Transition>
+      <Transition name="pop">
       <PrivateReveal v-if="result" :result="result" @dismiss="result = undefined" />
+      </Transition>
    </div>
 </template>
 

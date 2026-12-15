@@ -3,14 +3,14 @@
       <div>
          <h1 class="text-xl font-semibold tracking-tight">Key sets</h1>
          <p v-if="error" role="alert" class="mt-4 text-sm text-rose-600 dark:text-rose-400">{{ error }}</p>
-         <div v-else class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+         <TransitionGroup v-else name="list" tag="div" class="relative mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <SetCard v-for="s in sorted" :key="s.setName" :set="s" />
             <p
-               v-if="!sets.length && !pending"
+               v-if="!sets.length && !pending" key="empty"
                class="col-span-full py-6 text-center text-sm text-slate-500 dark:text-slate-400">
                No sets yet. Name one below; it is created when you generate its first key.
             </p>
-         </div>
+         </TransitionGroup>
          <button
             v-if="cursor" :disabled="pending"
             class="mt-4 rounded-xl border border-slate-300 px-4 py-2 text-sm transition-all duration-200

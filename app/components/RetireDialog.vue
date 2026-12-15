@@ -7,9 +7,10 @@
          <Icon name="lucide:clock" />
          {{ retireAt ? 'Reschedule' : 'Retire' }}
       </button>
+      <Transition name="pop">
       <div
          v-if="open" role="dialog" :aria-label="`Schedule retirement for key ${kid}`" @keydown.esc="open = false"
-         class="absolute right-0 z-10 mt-1 w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-2xl p-3">
+         class="absolute right-0 z-10 mt-1 w-72 origin-top-right rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-2xl p-3">
          <p class="tracking-tight font-semibold text-sm">Schedule retirement</p>
          <label class="mt-2 block text-sm">
             Retire at
@@ -41,6 +42,7 @@
             </div>
          </div>
       </div>
+      </Transition>
    </div>
 </template>
 

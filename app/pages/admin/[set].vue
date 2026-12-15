@@ -7,11 +7,13 @@
             title="Back to all sets" @click="exists ? navigateTo('/admin') : confirming = true">
             <Icon name="lucide:arrow-left" /> Back
          </button>
+         <Transition name="fade">
          <span v-if="confirming" role="alert" class="flex items-center gap-2 text-amber-600 dark:text-amber-400">
             Nothing has been saved. Leave anyway?
             <button class="rounded-lg bg-rose-600 px-2 py-0.5 text-xs text-white hover:bg-rose-500" title="Discard and go back" @click="navigateTo('/admin')">Leave</button>
             <button class="rounded-lg border border-slate-300 px-2 py-0.5 text-xs dark:border-white/10" title="Keep editing" @click="confirming = false">Stay</button>
          </span>
+         </Transition>
       </div>
       <div class="flex items-start justify-between gap-4">
          <SetTitle :set-name="setName" :renamable="collision || (exists && !!detail)" />
@@ -23,14 +25,19 @@
          New set: nothing is saved until the first key is generated.
       </p>
       <PublicJwks v-if="exists && !collision" :set-name="setName" :version="detail" class="mt-4" />
+      <Transition name="fade">
       <p v-if="error" role="alert" class="mt-4 text-sm text-rose-600 dark:text-rose-400">{{ error }}</p>
+      </Transition>
 
       <DeleteSet v-if="collision" :set-name="setName" collision class="mt-6" />
       <GenerateKey v-else :set-name="setName" :description="exists ? undefined : description" class="mt-6" @done="refresh(true)" />
+      <Transition name="fade">
       <ChangeLens v-if="lens" :before="lens.before" :after="lens.after" class="mt-6" />
+      </Transition>
 
       <div class="mt-10 flex items-baseline justify-between">
          <h2 id="keys-heading" class="text-lg font-semibold tracking-tight">Keys</h2>
+         <Transition name="fade">
          <button
             v-if="inactiveCount" :aria-pressed="showInactive"
             class="inline-flex items-center gap-1 text-xs text-slate-500 transition-colors duration-200 hover:text-indigo-600
@@ -40,8 +47,9 @@
             <Icon :name="showInactive ? 'lucide:eye-off' : 'lucide:eye'" />
             {{ showInactive ? 'Hide' : 'Show' }} {{ inactiveCount }} inactive
          </button>
+         </Transition>
       </div>
-      <ul class="mt-3 space-y-4" aria-labelledby="keys-heading">
+      <TransitionGroup name="list" tag="ul" class="relative mt-3 space-y-4" aria-labelledby="keys-heading">
          <li
             v-for="k in visibleKeys" :key="k.jwk.kid"
             class="relative rounded-2xl border border-slate-200 bg-white/70 p-4 backdrop-blur has-[[role=dialog]]:z-20
@@ -72,10 +80,10 @@
                </div>
             </div>
          </li>
-         <li v-if="!visibleKeys.length" class="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
+         <li v-if="!visibleKeys.length" key="empty" class="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
             {{ detail?.keys.length ? 'No active keys; all are retired or revoked.' : 'No keys in this set yet.' }}
          </li>
-      </ul>
+      </TransitionGroup>
 
       <DeleteSet v-if="exists && detail" :set-name="setName" class="mt-10" />
    </section>

@@ -5,7 +5,7 @@
       </p>
       <div class="mt-3 flex gap-2">
          <button class="rounded-xl border border-slate-300 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 transition-all duration-200 px-3 py-1 text-sm" title="Copy the private key as PEM PKCS#8" @click="copy(result.privatePkcs8)">
-            Copy PKCS8
+            Copy Private Key
          </button>
          <button class="rounded-xl border border-slate-300 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 transition-all duration-200 px-3 py-1 text-sm" title="Copy the private key as a JWK" @click="copy(privateJwkJson)">
             Copy private JWK

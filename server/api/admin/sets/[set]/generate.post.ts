@@ -18,7 +18,8 @@ export default defineEventHandler(async event => {
          jwk: publicJwk,
          createdAt: new Date().toISOString(),
          createdBy: ownershipId(principal),
-         owner: principal.email ?? principal.name
+         owner: principal.email ?? principal.name,
+         ownerName: principal.name
       }
 
    try {

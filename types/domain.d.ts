@@ -20,6 +20,7 @@ declare global {
       createdAt: string
       createdBy: string
       owner: string
+      ownerName?: string
       retireAt?: string
       revokedAt?: string
    }

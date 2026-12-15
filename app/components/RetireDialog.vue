@@ -12,7 +12,7 @@
          class="absolute right-0 z-10 mt-1 w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 shadow-2xl p-3">
          <p class="tracking-tight font-semibold text-sm">Schedule retirement</p>
          <label class="mt-2 block text-sm">
-            Retire at (UTC)
+            Retire at
             <input
                v-model="when" type="datetime-local"
                class="mt-1 block w-full rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
@@ -23,13 +23,22 @@
             Confirm first: replacement key published and visible, verifier caches refreshed, signer
             cut over. Deadline must cover last old-key issuance + max token lifetime + clock skew.
          </p>
-         <div class="mt-3 flex justify-end gap-2">
-            <button class="rounded-xl border border-slate-300 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 transition-all duration-200 px-2 py-1 text-xs" @click="open = false">Cancel</button>
+         <div class="mt-3 flex items-center gap-2">
             <button
-               :disabled="!preview || busy"
-               class="bg-gradient-to-r from-indigo-500 to-violet-500 text-white hover:from-indigo-400 hover:to-violet-400 rounded-xl shadow-lg shadow-indigo-500/20 transition-all duration-200 disabled:opacity-50 px-2 py-1 text-xs" @click="confirm">
-               Confirm retire
+               v-if="cancelable" :disabled="busy"
+               class="rounded-xl border border-rose-300 px-2 py-1 text-xs text-rose-600 transition-all duration-200 hover:bg-rose-50 disabled:opacity-50
+                  dark:border-rose-400/30 dark:text-rose-400 dark:hover:bg-rose-400/10"
+               title="Remove the scheduled retirement and keep this key active" @click="cancelRetire">
+               Cancel retirement
             </button>
+            <div class="ml-auto flex gap-2">
+               <button class="rounded-xl border border-slate-300 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 transition-all duration-200 px-2 py-1 text-xs" @click="open = false">Close</button>
+               <button
+                  :disabled="!preview || busy"
+                  class="bg-gradient-to-r from-indigo-500 to-violet-500 text-white hover:from-indigo-400 hover:to-violet-400 rounded-xl shadow-lg shadow-indigo-500/20 transition-all duration-200 disabled:opacity-50 px-2 py-1 text-xs" @click="confirm">
+                  Confirm retire
+               </button>
+            </div>
          </div>
       </div>
    </div>
@@ -40,25 +49,24 @@ const emit = defineEmits<{ done: [] }>()
 
 const
    { setName, kid, retireAt } = defineProps<{ setName: string, kid: string, retireAt?: string }>(),
-   open = ref(false),
+   openKid = useState<string | null>('retire-dialog-open', () => null),
+   open = computed({ get: () => openKid.value === kid, set: v => openKid.value = v ? kid : null }),
    when = ref(''),
    busy = ref(false),
    error = ref(''),
    preview = computed(() => {
-      const d = when.value ? new Date(`${when.value}Z`) : undefined
+      const d = when.value ? new Date(when.value) : undefined
       if (!d || Number.isNaN(d.getTime()) || d <= new Date()) return ''
       const hours = Math.round((d.getTime() - Date.now()) / 36e5)
-      return `Leaves JWKS ${d.toLocaleString()} local time (in ~${hours}h)`
+      return `Leaves JWKS ${d.toISOString().replace('T', ' ').slice(0, 16)} UTC (in ~${hours}h)`
    }),
+   cancelable = computed(() => !!retireAt && new Date(retireAt) > new Date()),
 
-   confirm = async () => {
+   send = async (request: () => Promise<unknown>) => {
       busy.value = true
       error.value = ''
       try {
-         await adminFetch(`/api/admin/sets/${setName}/keys/${encodeURIComponent(kid)}/retire`, {
-            method: 'POST',
-            body: { retireAt: new Date(`${when.value}Z`).toISOString() }
-         })
+         await request()
          open.value = false
          emit('done')
       } catch (e) {
@@ -66,5 +74,12 @@ const
       } finally {
          busy.value = false
       }
-   }
+   },
+
+   confirm = () => send(() => adminFetch(`/api/admin/sets/${setName}/keys/${encodeURIComponent(kid)}/retire`, {
+      method: 'POST',
+      body: { retireAt: new Date(when.value).toISOString() }
+   })),
+
+   cancelRetire = () => send(() => adminFetch(`/api/admin/sets/${setName}/keys/${encodeURIComponent(kid)}/retire`, { method: 'DELETE' }))
 </script>

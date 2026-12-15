@@ -29,11 +29,22 @@
       <GenerateKey v-else :set-name="setName" :description="exists ? undefined : description" class="mt-6" @done="refresh(true)" />
       <ChangeLens v-if="lens" :before="lens.before" :after="lens.after" class="mt-6" />
 
-      <h2 id="keys-heading" class="mt-10 text-lg font-semibold tracking-tight">Keys</h2>
+      <div class="mt-10 flex items-baseline justify-between">
+         <h2 id="keys-heading" class="text-lg font-semibold tracking-tight">Keys</h2>
+         <button
+            v-if="inactiveCount" :aria-pressed="showInactive"
+            class="inline-flex items-center gap-1 text-xs text-slate-500 transition-colors duration-200 hover:text-indigo-600
+               dark:text-slate-400 dark:hover:text-indigo-400"
+            :title="showInactive ? 'Hide retired and revoked keys' : 'Show retired and revoked keys'"
+            @click="showInactive = !showInactive">
+            <Icon :name="showInactive ? 'lucide:eye-off' : 'lucide:eye'" />
+            {{ showInactive ? 'Hide' : 'Show' }} {{ inactiveCount }} inactive
+         </button>
+      </div>
       <ul class="mt-3 space-y-4" aria-labelledby="keys-heading">
          <li
-            v-for="k in detail?.keys ?? []" :key="k.jwk.kid"
-            class="rounded-2xl border border-slate-200 bg-white/70 p-4 backdrop-blur
+            v-for="k in visibleKeys" :key="k.jwk.kid"
+            class="relative rounded-2xl border border-slate-200 bg-white/70 p-4 backdrop-blur has-[[role=dialog]]:z-20
                dark:border-white/10 dark:bg-slate-900/60">
             <div class="flex items-start gap-3">
                <KeyIdenticon :kid="k.jwk.kid" />
@@ -45,18 +56,24 @@
                      </span>
                   </div>
                   <p class="mt-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                     {{ k.jwk.alg }} · created {{ shortDate(k.createdAt) }} · owner {{ k.owner }}
+                     {{ k.jwk.alg }} · created {{ shortDate(k.createdAt) }} · owner
+                     <a
+                        v-if="k.owner.includes('@')"
+                        class="underline decoration-dotted underline-offset-2 hover:text-indigo-600 dark:hover:text-indigo-400"
+                        :href="`mailto:${k.owner}?subject=Private key request: ${setName} / ${k.jwk.kid}`"
+                        :title="`Email ${k.owner} to request the private key`">{{ k.ownerName ?? k.owner }}</a>
+                     <template v-else>{{ k.ownerName ?? k.owner }}</template>
                      <template v-if="k.retireAt"> · leaves JWKS {{ shortDate(k.retireAt) }}</template>
                   </p>
                </div>
-               <div v-if="!k.revokedAt" class="flex shrink-0 gap-2">
+               <div v-if="live(k)" class="flex shrink-0 gap-2">
                   <RetireDialog :set-name="setName" :kid="k.jwk.kid" :retire-at="k.retireAt" @done="refresh(true)" />
                   <RevokeButton :set-name="setName" :kid="k.jwk.kid" @done="refresh(true)" />
                </div>
             </div>
          </li>
-         <li v-if="!detail?.keys.length" class="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
-            No keys in this set yet.
+         <li v-if="!visibleKeys.length" class="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
+            {{ detail?.keys.length ? 'No active keys; all are retired or revoked.' : 'No keys in this set yet.' }}
          </li>
       </ul>
 
@@ -70,13 +87,26 @@ const
    { detail, exists, collision, error, lens, refresh } = useSetDetail(setName),
    description = ref(''),
    confirming = ref(false),
+   showInactive = ref(false),
+   retireTimer = ref<ReturnType<typeof setTimeout>>(),
+   live = (k: KeyView) => k.lifecycle === 'active' || k.lifecycle === 'retiring',
+   visibleKeys = computed(() => (detail.value?.keys ?? []).filter(k => showInactive.value || live(k))),
+   inactiveCount = computed(() => (detail.value?.keys ?? []).filter(k => !live(k)).length),
    shortDate = (iso: string) => new Date(iso).toLocaleString(),
    pill = {
       active: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/30',
       retiring: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 ring-amber-500/30',
+      retired: 'bg-slate-500/10 text-slate-500 dark:text-slate-400 ring-slate-500/30',
       revoked: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 ring-rose-500/30'
    } as Record<string, string>
 
 watch(() => !!detail.value && exists.value, loaded => loaded && (description.value = detail.value!.description), { flush: 'sync' })
+watch(detail, d => {
+   clearTimeout(retireTimer.value)
+   const next = Math.min(...(d?.keys ?? []).map(k => k.retireAt ? new Date(k.retireAt).getTime() : Infinity))
+   next > Date.now() && Number.isFinite(next) &&
+      (retireTimer.value = setTimeout(() => refresh(true), Math.min(next - Date.now() + 1000, 2 ** 31 - 1)))
+})
 onMounted(() => refresh())
+onUnmounted(() => clearTimeout(retireTimer.value))
 </script>

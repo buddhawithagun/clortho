@@ -7,15 +7,18 @@ export const adminPolicy = () => ({
    groups: list(process.env.ADMIN_GROUPS)
 })
 
-/** Applies exact OR rules, never admitting an unverified email or an empty policy. */
-export const isAdmin = (principal: Principal) => {
-   const
-      policy = adminPolicy(),
-      email = principal.email?.toLowerCase(),
-      validEmail = principal.emailVerified && email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-   return Boolean(validEmail && (policy.emails.includes(email) || policy.domains.includes(email.split('@')[1]!)) ||
-      principal.groups.some(group => policy.groups.includes(group)))
-}
+/** Reads the sysadmin allowlists; deliberately no domain rule for blanket bypass rights. */
+export const sysadminPolicy = () => ({
+   emails: list(process.env.SYSADMIN_EMAILS).map(value => value.toLowerCase()),
+   domains: [] as string[],
+   groups: list(process.env.SYSADMIN_GROUPS)
+})
+
+/** Applies exact OR rules; sysadmins are admitted implicitly without ADMIN_* entries. */
+export const isAdmin = (principal: Principal) => matches(principal, adminPolicy()) || isSysadmin(principal)
+
+/** True when the principal may bypass per-set ownership restrictions. */
+export const isSysadmin = (principal: Principal) => matches(principal, sysadminPolicy())
 
 /** Rejects legacy, expired, malformed, and differently configured sessions. */
 export const sessionPrincipal = (session: AuthSession, config: AuthConfig): Principal | undefined => {
@@ -41,4 +44,12 @@ export const identityKey = (principal: Principal) => JSON.stringify([principal.p
 
 const
    list = (value?: string) => (value ?? '').split(',').map(item => item.trim()).filter(Boolean),
-   text = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 2048
+   text = (value: unknown): value is string => typeof value === 'string' && value.length > 0 && value.length <= 2048,
+
+   matches = (principal: Principal, policy: { emails: string[], domains: string[], groups: string[] }) => {
+      const
+         email = principal.email?.toLowerCase(),
+         validEmail = principal.emailVerified && email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+      return Boolean(validEmail && (policy.emails.includes(email) || policy.domains.includes(email.split('@')[1]!)) ||
+         principal.groups.some(group => policy.groups.includes(group)))
+   }

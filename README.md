@@ -112,6 +112,11 @@ for email/domain rules. Configure these claims at the provider; requesting a sco
 does not supply them. Google uses verified email; GitHub fetches a verified email, preferring
 the primary address. Neither supports group rules.
 
+`SYSADMIN_EMAILS` and `SYSADMIN_GROUPS` designate system administrators who bypass per-set
+ownership restrictions. Matching follows the same rules as the admin lists; there is
+deliberately no domain rule. Sysadmins are admitted implicitly and do not need `ADMIN_*`
+entries. Keep this list short.
+
 Sessions expire after eight hours. Each protected request rechecks the configured allowlists,
 but email/group claims are login-time snapshots: directory membership changes can take up to
 eight hours to affect access. Newly allowed Microsoft groups require signing in again.

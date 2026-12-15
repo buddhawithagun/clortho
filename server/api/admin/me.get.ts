@@ -1,5 +1,7 @@
 export default defineEventHandler(event => {
    setHeader(event, 'cache-control', 'no-store')
-   const { id, issuer, provider, name, email } = event.context.principal!
-   return { id, issuer, provider, name, email: email ?? null }
+   const
+      principal = event.context.principal!,
+      { id, issuer, provider, name, email } = principal
+   return { id, issuer, provider, name, email: email ?? null, sysadmin: isSysadmin(principal) }
 })

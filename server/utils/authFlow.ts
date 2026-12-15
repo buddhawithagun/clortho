@@ -2,7 +2,7 @@ import { createError, getCookie, getQuery, getRequestURL, sendRedirect } from 'n
 import type { RequestEvent } from 'nuxt/server'
 import { authConfig, authConfigKey } from './authConfig'
 import { authIdentity } from './authIdentity'
-import { adminPolicy, isAdmin } from './authPolicy'
+import { adminPolicy, isAdmin, sysadminPolicy } from './authPolicy'
 import { githubEmail, microsoftGroups } from './authProfiles'
 import { cacheAuthPhoto } from './authPhoto'
 
@@ -12,8 +12,10 @@ export const runAuth = async (event: RequestEvent, provider: AuthProvider, run: 
    const
       config = authConfig(getRequestURL(event, { xForwardedHost: false, xForwardedProto: false }), provider),
       policy = adminPolicy(),
+      sys = sysadminPolicy(),
       { code } = getQuery(event)
-   if (!policy.emails.length && !policy.domains.length && !policy.groups.length)
+   if (!policy.emails.length && !policy.domains.length && !policy.groups.length &&
+      !sys.emails.length && !sys.groups.length)
       throw createError({ statusCode: 403, statusMessage: 'No administrators configured' })
    try {
       if (code && (typeof code !== 'string' || !getCookie(event, 'nuxt-auth-state') ||

@@ -20,6 +20,7 @@ declare global {
       provider: AuthProvider
       name: string
       email: string | null
+      sysadmin: boolean
    }
 }
 

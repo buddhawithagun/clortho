@@ -1,9 +1,9 @@
-import { adminPolicy } from './authPolicy'
+import { adminPolicy, sysadminPolicy } from './authPolicy'
 
 /** Checks configured Microsoft groups with Graph, including transitive membership. */
 export const microsoftGroups = async (token: string): Promise<string[]> => {
    const
-      groups = adminPolicy().groups,
+      groups = [...new Set([...adminPolicy().groups, ...sysadminPolicy().groups])],
       membership: string[] = []
    if (!groups.every(group => /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/.test(group)))
       throw new Error('Microsoft groups must be lowercase object IDs')

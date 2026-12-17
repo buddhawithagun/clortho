@@ -23,6 +23,12 @@ declare global {
       privatePkcs8: string
    }
 
+   type ImportResult = {
+      imported: string[]
+      skipped: { kid: string, reason: string }[]
+      warnings: { kid: string, reason: string }[]
+   }
+
    type MeResponse = {
       id: string
       issuer: string

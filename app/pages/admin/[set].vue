@@ -30,14 +30,6 @@
       <p v-if="error" role="alert" class="mt-4 text-sm text-rose-600 dark:text-rose-400">{{ error }}</p>
       </Transition>
 
-      <DeleteSet v-if="collision" :set-name="setName" collision class="mt-6" />
-      <GenerateKey
-         v-else-if="!exists || canManage" :set-name="setName" :description="exists ? undefined : description"
-         class="mt-6" @done="refresh(true)" />
-      <Transition name="fade">
-      <ChangeLens v-if="lens" :before="lens.before" :after="lens.after" class="mt-6" />
-      </Transition>
-
       <div class="mt-10 flex items-baseline justify-between">
          <h2 id="keys-heading" class="text-lg font-semibold tracking-tight">Keys</h2>
          <Transition name="fade">
@@ -52,6 +44,7 @@
          </button>
          </Transition>
       </div>
+      <ChangeLens v-if="lens" :before="lens.before" :after="lens.after" />
       <TransitionGroup name="list" tag="ul" class="relative mt-3 space-y-4" aria-labelledby="keys-heading">
          <KeyCard
             v-for="k in visibleKeys" :key="k.jwk.kid" :k="k" :set-name="setName" :can-manage="canManage"
@@ -60,6 +53,12 @@
             {{ detail?.keys.length ? 'No active keys; all are retired or revoked.' : 'No keys in this set yet.' }}
          </li>
       </TransitionGroup>
+
+      <DeleteSet v-if="collision" :set-name="setName" collision class="mt-10" />
+      <GenerateKey
+         v-else-if="!exists || canManage" :set-name="setName" :description="exists ? undefined : description"
+         class="mt-10" @done="refresh(true)" />
+      <ImportKeys v-if="!collision && (!exists || canManage)" :set-name="setName" class="mt-4" @done="refresh(true)" />
 
       <DeleteSet v-if="exists && canManage" :set-name="setName" class="mt-10" />
    </section>

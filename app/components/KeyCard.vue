@@ -10,11 +10,18 @@
                <span class="rounded-full px-2 py-0.5 text-xs ring-1" :class="pill[k.lifecycle]" :title="k.served ? 'Published in the JWKS' : 'Not published in the JWKS'">
                   {{ k.lifecycle }}
                </span>
+               <span
+                  v-if="k.imported" class="rounded-full bg-sky-500/10 px-2 py-0.5 text-xs text-sky-600 ring-1 ring-sky-500/30 dark:text-sky-400"
+                  :title="`Imported public key${k.imported.source ? ` from ${k.imported.source}` : ''} on ${shortDate(k.imported.at)}`">
+                  imported
+               </span>
             </div>
             <p class="mt-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
-               {{ k.jwk.alg }} · created {{ shortDate(k.createdAt) }} · owner
+               <span
+                  :class="{ 'text-amber-600 dark:text-amber-400': oddAlg }"
+                  :title="oddAlg ? 'Missing or unrecognized algorithm' : undefined">{{ k.jwk.alg ?? 'no alg' }}</span> · created {{ shortDate(k.createdAt) }} · owner
                <a
-                  v-if="k.owner.includes('@')"
+                  v-if="!k.imported && k.owner.includes('@')"
                   class="underline decoration-dotted underline-offset-2 hover:text-indigo-600 dark:hover:text-indigo-400"
                   :href="`mailto:${k.owner}?subject=Private key request: ${setName} / ${k.jwk.kid}`"
                   :title="`Email ${k.owner} to request the private key`">{{ k.ownerName ?? k.owner }}</a>
@@ -38,6 +45,7 @@
 const
    { k, setName, canManage } = defineProps<{ k: KeyView, setName: string, canManage: boolean }>(),
    live = computed(() => k.lifecycle === 'active' || k.lifecycle === 'retiring'),
+   oddAlg = computed(() => !/^(RS|PS|ES)(256|384|512)$|^(EdDSA|Ed25519)$/.test(k.jwk.alg ?? '')),
    shortDate = (iso: string) => new Date(iso).toLocaleString(),
    pill = {
       active: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/30',

@@ -51,8 +51,8 @@ const emit = defineEmits<{ done: [] }>()
 
 const
    { setName, description } = defineProps<{ setName: string, description?: string }>(),
-   alg = ref<KeyAlg>('ES256'),
-   algs: { value: KeyAlg, curve: string, tip: string }[] = [
+   alg = ref<GenAlg>('ES256'),
+   algs: { value: GenAlg, curve: string, tip: string }[] = [
       { value: 'RS256', curve: 'RSA 3072', tip: 'RSA signature with SHA-256. Supported everywhere, including older libraries. Largest keys and tokens, slowest signing.' },
       { value: 'ES256', curve: 'P-256', tip: 'ECDSA on the NIST P-256 curve. Small keys and signatures, widely supported. The recommended default.' },
       { value: 'EdDSA', curve: 'Ed25519', tip: 'Ed25519 signatures. Fastest and most misuse-resistant, but some verifiers and older JWT libraries do not support it yet.' }

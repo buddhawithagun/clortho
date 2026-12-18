@@ -1,21 +1,21 @@
 export default defineEventHandler(async event => {
    const valid = validateSetName(getRouterParam(event, 'set') ?? '')
-   if (!valid.ok) return problem(event, 400, 'invalid-set-name', 'Invalid set name', valid.reason)
+   if (!valid.ok) return problem(event, 400, 'invalid-set-name', msg('name.invalid'), valid.reason)
 
    const body = await readBody<{ admins?: unknown }>(event).catch(() => undefined)
    if (!body || !Array.isArray(body.admins))
-      return problem(event, 400, 'invalid-members', 'Admins must be an array of member references')
+      return problem(event, 400, 'invalid-members', msg('members.invalid'))
    const admins = sanitize(body.admins)
    if (admins.length > 20)
-      return problem(event, 400, 'invalid-members', 'Too many admins', 'A set may have at most 20 admins.')
+      return problem(event, 400, 'invalid-members', msg('members.tooMany'), msg('members.tooManyDetail', { max: 20 }))
 
    const principal = event.context.principal!
    try {
       for (let attempt = 0; attempt < 2; attempt++) {
          const doc = await readSet(valid.name)
-         if (!doc) return problem(event, 404, 'unknown-set', 'Set not found')
+         if (!doc) return problem(event, 404, 'unknown-set', msg('sets.notFound'))
          if (!canManageSet(principal, doc))
-            return problem(event, 403, 'forbidden', 'Not a member of this set', 'Ask the set owner to add you, or contact a sysadmin.')
+            return problem(event, 403, 'forbidden', msg('errors.forbidden'), msg('errors.forbiddenHint'))
          if (!doc._etag) throw new RepoError('conflict', 'set state could not be read for update')
          const
             owner = doc.owner ?? setOwner(doc) ?? undefined,

@@ -12,6 +12,6 @@ export default defineEventHandler(async event => {
          continuationToken: continuationToken ?? null
       }
    } catch {
-      return problem(event, 503, 'storage-unavailable', 'Key storage unavailable')
+      return problem(event, 503, 'storage-unavailable', msg('errors.storageUnavailable'))
    }
 })

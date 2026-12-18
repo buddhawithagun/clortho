@@ -3,7 +3,7 @@
       <a
          href="#main"
          class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:px-3 focus:py-2 focus:bg-neutral-900 focus:text-white">
-         Skip to content
+         {{ t('layout.skip') }}
       </a>
       <header
          class="sticky top-0 z-40 border-b border-slate-200/60 bg-white/60 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60">
@@ -30,5 +30,7 @@
 </template>
 
 <script setup lang="ts">
-const { brand } = useAppConfig()
+const
+   { brand } = useAppConfig(),
+   { t } = useMsg()
 </script>

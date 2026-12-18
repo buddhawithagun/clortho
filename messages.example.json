@@ -1,0 +1,5 @@
+{
+   "toast": { "keyRevoked": "Key revoked. Old tokens will stop verifying." },
+   "import": { "fetchFailed": "Could not reach that JWKS URL" },
+   "auth": { "accessDenied": "Ask the platform team for access" }
+}

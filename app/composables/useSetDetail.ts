@@ -6,6 +6,7 @@ export const useSetDetail = (setName: string) => {
       collision = ref(false),
       error = ref(''),
       { toast } = useToast(),
+      { t } = useMsg(),
 
       served = (d?: SetDetailResponse) => (d?.keys ?? []).filter(k => k.served).map(k => k.jwk.kid),
 
@@ -16,11 +17,13 @@ export const useSetDetail = (setName: string) => {
             added = after.filter(k => !before.includes(k)),
             removed = before.filter(k => !after.includes(k))
          added.length || removed.length
-            ? toast(`JWKS: ${[
-               added.length && `+${short(added)}`,
-               removed.length && `−${short(removed)}`,
-            ].filter(Boolean).join(' · ')}`, 'success')
-            : toast('JWKS unchanged')
+            ? toast(t('jwks.diff', {
+               changes: [
+                  added.length && `+${short(added)}`,
+                  removed.length && `−${short(removed)}`,
+               ].filter(Boolean).join(' · ')
+            }), 'success')
+            : toast(t('jwks.unchanged'))
       },
 
       refresh = async (notify = false) => {
@@ -32,10 +35,10 @@ export const useSetDetail = (setName: string) => {
             exists.value = true
             notify && announce(before, served(detail.value))
          } catch (e) {
-            const message = (e as Error).message
-            collision.value = (e as Error).cause === 'urn:jwks:error:name-collision'
-            message === 'Set not found'
-               ? (detail.value = { setName, description: '', keys: [] }, exists.value = false)
+            const { message, cause } = e as Error
+            collision.value = cause === 'urn:jwks:error:name-collision'
+            cause === 'urn:jwks:error:unknown-set'
+               ? (detail.value = { setName, description: '', keys: [], owner: null, admins: [], canManage: true }, exists.value = false)
                : error.value = message
          }
       }

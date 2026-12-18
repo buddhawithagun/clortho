@@ -16,7 +16,7 @@
       </div>
       <p :id="statusId" aria-live="polite" class="mt-1 mb-2 min-h-4 text-xs" :class="tone[state]">
          <span v-if="hint && state === 'idle'" class="text-amber-600 dark:text-amber-400">{{ hint }}</span>
-         <template v-else>{{ state === 'available' ? `/${target} is available` : reason }}</template>
+         <template v-else>{{ state === 'available' ? t('name.available', { name: target }) : reason }}</template>
       </p>
    </div> 
 </template>
@@ -26,8 +26,11 @@ const model = defineModel<string>({ required: true })
 const available = defineModel<boolean>('available', { default: false })
 
 const
-   { current, placeholder = 'set-name', large, label = 'Set name', hint } =
+   { current, placeholder: placeholderProp, large, label: labelProp, hint } =
       defineProps<{ current?: string, placeholder?: string, large?: boolean, label?: string, hint?: string }>(),
+   { t } = useMsg(),
+   placeholder = computed(() => placeholderProp ?? t('name.placeholder')),
+   label = computed(() => labelProp ?? t('name.label')),
    statusId = useId(),
    { state, reason, target, available: ok } = useNameCheck(model, current),
    field = useTemplateRef<HTMLInputElement>('field'),

@@ -56,7 +56,7 @@ export const createSqliteStore = (path: string) => {
                   UPDATE set_docs SET name = ?, document = ?, etag = ?, deleted = ? WHERE id = ? AND deleted = 0 AND etag = ?
                `).run(doc.setName, JSON.stringify(doc), randomUUID(), doc.deletedAt ? 1 : 0, doc.id, etag)
             } catch (e) {
-               if (String(e).includes('UNIQUE')) throw new RepoError('taken', `"${doc.setName}" is already in use`)
+               if (String(e).includes('UNIQUE')) throw new RepoError('taken', msg('name.inUse', { name: doc.setName }))
                throw e
             }
          })()

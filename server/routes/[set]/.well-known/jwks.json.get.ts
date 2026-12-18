@@ -5,7 +5,7 @@ export default defineEventHandler(async event => {
       raw = getRouterParam(event, 'set') ?? '',
       valid = validateSetName(raw)
    setHeader(event, 'access-control-allow-origin', '*')
-   if (!valid.ok) return problem(event, 404, 'unknown-set', 'Unknown key set')
+   if (!valid.ok) return problem(event, 404, 'unknown-set', msg('sets.unknown'))
 
    let doc: SetDoc | undefined
    try {
@@ -13,8 +13,8 @@ export default defineEventHandler(async event => {
    } catch (e) {
       setHeader(event, 'cache-control', 'no-store')
       return e instanceof RepoError && e.code === 'duplicate'
-         ? problem(event, 409, 'name-collision', 'Key set is disabled')
-         : problem(event, 503, 'storage-unavailable', 'Key storage unavailable')
+         ? problem(event, 409, 'name-collision', msg('sets.disabled'))
+         : problem(event, 503, 'storage-unavailable', msg('errors.storageUnavailable'))
    }
 
    const

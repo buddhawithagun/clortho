@@ -1,6 +1,6 @@
 export default defineEventHandler(async event => {
    const valid = validateSetName(getRouterParam(event, 'set') ?? '')
-   if (!valid.ok) return problem(event, 400, 'invalid-set-name', 'Invalid set name', valid.reason)
+   if (!valid.ok) return problem(event, 400, 'invalid-set-name', msg('name.invalid'), valid.reason)
 
    const
       kid = decodeURIComponent(getRouterParam(event, 'kid') ?? ''),
@@ -8,12 +8,12 @@ export default defineEventHandler(async event => {
       retireAt = body?.retireAt ? new Date(body.retireAt) : undefined,
       reason = parseReason(body?.reason)
    if (!retireAt || Number.isNaN(retireAt.getTime()) || retireAt <= new Date())
-      return problem(event, 400, 'invalid-retire-at', 'retireAt must be a valid future UTC timestamp')
+      return problem(event, 400, 'invalid-retire-at', msg('keys.invalidRetireAt'))
    if (reason === undefined)
-      return problem(event, 400, 'invalid-reason', `Reason must be text up to ${MAX_DESCRIPTION} characters`)
+      return problem(event, 400, 'invalid-reason', msg('keys.invalidReason', { max: MAX_DESCRIPTION }))
 
    return mutateKey(event, valid.name, kid, entry =>
       entry.revokedAt
-         ? { error: 'Key is revoked and cannot be retired' }
+         ? { error: msg('keys.revokedNoRetire') }
          : { entry: { ...entry, retireAt: retireAt.toISOString(), ...reason && { retireReason: reason } } })
 })

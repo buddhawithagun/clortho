@@ -18,7 +18,7 @@ export const authOrigin = (url: URL) => {
 /** Loads provider settings and derives the callback from the request URL. */
 export const authConfig = (url: URL, expected = authProvider()): AuthConfig => {
    const provider = authProvider()
-   if (provider !== expected) throw createError({ statusCode: 404, statusMessage: 'Provider disabled' })
+   if (provider !== expected) throw createError({ statusCode: 404, statusMessage: msg('auth.providerDisabled') })
    const
       prefix = provider.toUpperCase(),
       clientId = required(`${prefix}_CLIENT_ID`),
@@ -45,7 +45,7 @@ export const authConfigKey = (config: AuthConfig) => createHash('sha256')
    .update(JSON.stringify([config.provider, config.issuer, config.clientId])).digest('hex')
 
 /** Reports configuration failures without disclosing credentials. */
-export const authConfigError = () => createError({ statusCode: 503, statusMessage: 'Authentication configuration invalid' })
+export const authConfigError = () => createError({ statusCode: 503, statusMessage: msg('auth.configInvalid') })
 
 const
    required = (key: string) => {

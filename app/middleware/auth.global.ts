@@ -6,6 +6,6 @@ export default defineNuxtRouteMiddleware(async to => {
    } catch (error) {
       const status = (error as { statusCode?: number }).statusCode
       if (status === 401) return navigateTo('/auth/login', { external: true })
-      throw createError({ statusCode: status ?? 503, statusMessage: 'Administrator access unavailable' })
+      throw createError({ statusCode: status ?? 503, statusMessage: useMsg().t('auth.adminUnavailable') })
    }
 })

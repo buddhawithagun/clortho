@@ -28,6 +28,7 @@ persisted.
   - [Staging verification](#staging-verification)
 - [Operational notes](#operational-notes)
 - [Theming](#theming)
+- [Customizing messages](#customizing-messages)
 - [Architecture](#architecture)
 - [License](#license)
 
@@ -270,6 +271,23 @@ these tokens. Dark mode follows the `.dark` class set by the theme slider.
 
 To rebrand without touching this repo, add a [Nuxt layer](https://nuxt.com/docs/guide/going-further/layers)
 that extends it and supplies its own `app.config.ts` and CSS.
+
+## Customizing messages
+
+Default UI text lives in `shared/messages/`. To change it, point
+`MESSAGES_FILE` at a JSON file holding only the keys you want to override
+(see `messages.example.json`). The file is deep-merged over the defaults at
+startup and lives outside the source tree, so upgrades keep it. Text may use
+`{name}` placeholders. Restart the server to apply changes. A
+`messages.json` in the repo root is gitignored, so it is a safe local copy.
+
+With Docker Compose:
+
+```yaml
+    volumes: [./messages.json:/config/messages.json:ro]
+    environment:
+      MESSAGES_FILE: /config/messages.json
+```
 
 ## Architecture
 

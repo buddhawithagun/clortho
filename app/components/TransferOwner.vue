@@ -4,18 +4,18 @@
       <button
          v-if="!editing" ref="trigger"
          class="trigger inline-flex items-center gap-1 transition-colors duration-200 hover:text-indigo-600 dark:hover:text-indigo-400"
-         title="Transfer ownership of this set" aria-label="Transfer ownership" @click="begin">
-         <Icon name="lucide:arrow-right-left" aria-hidden="true" /> Transfer
+         :title="t('owner.transferTitle')" :aria-label="t('owner.transferAria')" @click="begin">
+         <Icon name="lucide:arrow-right-left" aria-hidden="true" /> {{ t('owner.transfer') }}
       </button>
       <span v-else class="inline-flex flex-wrap items-center gap-2" @keydown.esc="editing = false">
          <input
-            ref="emailInput" v-model="email" type="email" placeholder="new owner email" :list="listId" aria-label="New owner email" required
+            ref="emailInput" v-model="email" type="email" :placeholder="t('owner.emailPlaceholder')" :list="listId" :aria-label="t('owner.emailAria')" required
             :aria-invalid="!!error || undefined" :aria-describedby="error ? errorId : undefined"
             class="w-56 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs focus:outline-none
                focus:ring-2 focus:ring-indigo-500/50 dark:border-white/10 dark:bg-slate-900"
             @input="autofill" @keydown.enter="submit">
          <input
-            v-model="name" type="text" placeholder="name (optional)" aria-label="New owner name"
+            v-model="name" type="text" :placeholder="t('common.nameOptional')" :aria-label="t('owner.nameAria')"
             class="w-40 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs focus:outline-none
                focus:ring-2 focus:ring-indigo-500/50 dark:border-white/10 dark:bg-slate-900"
             @keydown.enter="submit">
@@ -26,11 +26,11 @@
             :disabled="busy || !email.trim()"
             class="rounded-lg bg-rose-700 px-2 py-1 text-xs text-white transition-all duration-200
                hover:bg-rose-800 disabled:opacity-50"
-            title="Transfer ownership to this person" @click="submit">Transfer</button>
+            :title="t('owner.confirmTitle')" @click="submit">{{ t('owner.transfer') }}</button>
          <button
             class="rounded-lg border border-slate-300 px-2 py-1 text-xs transition-all duration-200
                hover:bg-slate-100 dark:border-white/10 dark:hover:bg-white/5"
-            title="Keep current owner" @click="editing = false">Cancel</button>
+            :title="t('owner.keepTitle')" @click="editing = false">{{ t('common.cancel') }}</button>
       </span>
       </Transition>
       <span v-if="error" :id="errorId" role="alert" class="text-xs text-rose-600 dark:text-rose-400">{{ error }}</span>
@@ -54,6 +54,7 @@ const
    busy = ref(false),
    error = ref(''),
    { toast } = useToast(),
+   { t } = useMsg(),
    suggestions = computed(() => {
       const current = owner?.email?.toLowerCase()
       return [...new Map<string, string>([
@@ -78,7 +79,7 @@ const
             method: 'PUT',
             body: { email: email.value.trim(), ...name.value.trim() && { name: name.value.trim() } }
          })
-         toast(`Ownership transferred to ${email.value.trim()}`, 'success')
+         toast(t('owner.transferred', { email: email.value.trim() }), 'success')
          editing.value = false
          emit('saved')
       } catch (e) {

@@ -9,11 +9,11 @@ export const mutateKey = async (
 ) => {
    try {
       const doc = await readSet(setName)
-      if (!doc?._etag) return problem(event, 404, 'unknown-set', 'Set not found')
+      if (!doc?._etag) return problem(event, 404, 'unknown-set', msg('sets.notFound'))
       if (!canManageSet(event.context.principal!, doc))
-         return problem(event, 403, 'forbidden', 'Not a member of this set', 'Ask the set owner to add you, or contact a sysadmin.')
+         return problem(event, 403, 'forbidden', msg('errors.forbidden'), msg('errors.forbiddenHint'))
       const index = doc.keys.findIndex(k => k.jwk.kid === kid)
-      if (index === -1) return problem(event, 404, 'unknown-key', 'Key not found')
+      if (index === -1) return problem(event, 404, 'unknown-key', msg('keys.notFound'))
       const result = mutate(doc.keys[index]!)
       if ('error' in result) return problem(event, 409, 'invalid-transition', result.error)
       const keys = doc.keys.with(index, result.entry)

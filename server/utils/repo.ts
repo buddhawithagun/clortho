@@ -45,7 +45,7 @@ export const readOwnSet = async (setName: string, owner: string): Promise<SetDoc
 
 /** Moves a set to an unused name only if its etag still matches. */
 export const renameSet = async (doc: SetDoc, etag: string, to: string): Promise<void> => {
-   if ((await store().readLive(to)).length) throw new RepoError('taken', `"${to}" is already in use`)
+   if ((await store().readLive(to)).length) throw new RepoError('taken', msg('name.inUse', { name: to }))
    await store().replaceSet({ ...doc, setName: to }, etag)
 }
 
@@ -63,6 +63,6 @@ const
       return sqlite ??= createSqliteStore(process.env.SQLITE_PATH ?? '.data/clortho.sqlite')
    },
    guardCapacity = (doc: SetDoc) => {
-      if (doc.keys.length > MAX_KEYS_PER_SET) throw new RepoError('capacity', `set exceeds ${MAX_KEYS_PER_SET} keys`)
-      if (Buffer.byteLength(JSON.stringify(doc)) >= MAX_DOC_BYTES) throw new RepoError('capacity', 'set document would exceed 1 MiB')
+      if (doc.keys.length > MAX_KEYS_PER_SET) throw new RepoError('capacity', msg('sets.tooManyKeys', { max: MAX_KEYS_PER_SET }))
+      if (Buffer.byteLength(JSON.stringify(doc)) >= MAX_DOC_BYTES) throw new RepoError('capacity', msg('sets.tooLarge'))
    }

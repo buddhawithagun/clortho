@@ -18,9 +18,9 @@ export default defineEventHandler(async event => {
       setHeader(event, 'cache-control', 'no-store')
       if (['GET', 'HEAD'].includes(event.method)) return
       if (getHeader(event, 'origin') !== authOrigin(url))
-         return problem(event, 403, 'bad-origin', 'Origin not allowed')
+         return problem(event, 403, 'bad-origin', msg('errors.badOrigin'))
       if (getHeader(event, 'content-type')?.split(';')[0]?.trim().toLowerCase() !== 'application/json')
-         return problem(event, 415, 'bad-content-type', 'JSON body required')
+         return problem(event, 415, 'bad-content-type', msg('errors.jsonRequired'))
       return
    }
    setHeader(event, 'cache-control', 'no-store')
@@ -35,17 +35,17 @@ export default defineEventHandler(async event => {
       user = sessionPrincipal(session, config)
    if (!user)
       return isApi
-         ? problem(event, 401, 'unauthorized', 'Authentication required')
+         ? problem(event, 401, 'unauthorized', msg('errors.unauthorized'))
          : sendRedirect(event, '/auth/login')
-   if (!isAdmin(user)) return problem(event, 403, 'forbidden', 'Access denied by administrator policy')
+   if (!isAdmin(user)) return problem(event, 403, 'forbidden', msg('errors.policyDenied'))
    event.context.principal = user
 
    if (!isApi || !MUTATING.has(event.method)) return
 
    if (getHeader(event, 'origin') !== authOrigin(url))
-      return problem(event, 403, 'bad-origin', 'Origin not allowed')
+      return problem(event, 403, 'bad-origin', msg('errors.badOrigin'))
 
    const contentType = getHeader(event, 'content-type') ?? ''
    if (contentType.split(';')[0]?.trim().toLowerCase() !== 'application/json')
-      return problem(event, 415, 'bad-content-type', 'JSON body required')
+      return problem(event, 415, 'bad-content-type', msg('errors.jsonRequired'))
 })

@@ -1,13 +1,13 @@
 export default defineEventHandler(async event => {
    const valid = validateSetName(getRouterParam(event, 'set') ?? '')
-   if (!valid.ok) return problem(event, 400, 'invalid-set-name', 'Invalid set name', valid.reason)
+   if (!valid.ok) return problem(event, 400, 'invalid-set-name', msg('name.invalid'), valid.reason)
 
    const body = await readBody<{ alg?: string, description?: unknown }>(event).catch(() => undefined)
    if (!body || !APPROVED_ALGS.includes(body.alg as GenAlg))
-      return problem(event, 400, 'invalid-alg', 'Algorithm must be RS256, ES256, or EdDSA')
+      return problem(event, 400, 'invalid-alg', msg('keys.invalidAlg'))
    const description = parseDescription(body.description)
    if (description === undefined)
-      return problem(event, 400, 'invalid-description', `Description must be text up to ${MAX_DESCRIPTION} characters`)
+      return problem(event, 400, 'invalid-description', msg('sets.invalidDescription', { max: MAX_DESCRIPTION }))
 
    const
       principal = event.context.principal!,
@@ -23,7 +23,7 @@ export default defineEventHandler(async event => {
    try {
       const existing = await readSet(valid.name)
       if (existing && !canManageSet(principal, existing))
-         return problem(event, 403, 'forbidden', 'Not a member of this set', 'Ask the set owner to add you, or contact a sysadmin.')
+         return problem(event, 403, 'forbidden', msg('errors.forbidden'), msg('errors.forbiddenHint'))
       await persistEntries(valid.name, [entry], description, principal)
       await readSet(valid.name)
    } catch (e) {

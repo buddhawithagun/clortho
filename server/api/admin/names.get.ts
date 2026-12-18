@@ -5,7 +5,7 @@ export default defineEventHandler(async event => {
    if (!valid.ok) return { available: false, reason: valid.reason }
    try {
       return (await readLive(valid.name)).length
-         ? { available: false, reason: `"${valid.name}" is already in use` }
+         ? { available: false, reason: msg('name.inUse', { name: valid.name }) }
          : { available: true }
    } catch (e) {
       return repoProblem(event, e)

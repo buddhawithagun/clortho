@@ -7,30 +7,32 @@
          <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
                <p class="truncate font-mono text-sm" :title="k.jwk.kid">{{ k.jwk.kid }}</p>
-               <span class="rounded-full px-2 py-0.5 text-xs ring-1" :class="pill[k.lifecycle]" :title="k.served ? 'Published in the JWKS' : 'Not published in the JWKS'">
-                  {{ k.lifecycle }}
+               <span class="rounded-full px-2 py-0.5 text-xs ring-1" :class="pill[k.lifecycle]" :title="t(k.served ? 'keys.served' : 'keys.notServed')">
+                  {{ t(stage[k.lifecycle]) }}
                </span>
                <span
                   v-if="k.imported" class="rounded-full bg-sky-500/10 px-2 py-0.5 text-xs text-sky-600 ring-1 ring-sky-500/30 dark:text-sky-400"
-                  :title="`Imported public key${k.imported.source ? ` from ${k.imported.source}` : ''} on ${shortDate(k.imported.at)}`">
-                  imported
+                  :title="k.imported.source
+                     ? t('keys.importedFromTitle', { source: k.imported.source, at: shortDate(k.imported.at) })
+                     : t('keys.importedTitle', { at: shortDate(k.imported.at) })">
+                  {{ t('keys.importedBadge') }}
                </span>
             </div>
             <p class="mt-1 text-xs tabular-nums text-slate-500 dark:text-slate-400">
                <span
                   :class="{ 'text-amber-600 dark:text-amber-400': oddAlg }"
-                  :title="oddAlg ? 'Missing or unrecognized algorithm' : undefined">{{ k.jwk.alg ?? 'no alg' }}</span> · created {{ shortDate(k.createdAt) }} · owner
+                  :title="oddAlg ? t('keys.oddAlg') : undefined">{{ k.jwk.alg ?? t('keys.noAlg') }}</span>{{ t('keys.created', { at: shortDate(k.createdAt) }) }}
                <a
                   v-if="!k.imported && k.owner.includes('@')"
                   class="underline decoration-dotted underline-offset-2 hover:text-indigo-600 dark:hover:text-indigo-400"
-                  :href="`mailto:${k.owner}?subject=Private key request: ${setName} / ${k.jwk.kid}`"
-                  :title="`Email ${k.owner} to request the private key`">{{ k.ownerName ?? k.owner }}</a>
+                  :href="`mailto:${k.owner}?subject=${t('keys.requestSubject', { set: setName, kid: k.jwk.kid })}`"
+                  :title="t('keys.requestTitle', { owner: k.owner })">{{ k.ownerName ?? k.owner }}</a>
                <template v-else>{{ k.ownerName ?? k.owner }}</template>
-               <template v-if="k.retireAt"> · {{ k.lifecycle === 'retired' ? 'left' : 'leaves' }} JWKS {{ shortDate(k.retireAt) }}</template>
-               <template v-if="k.revokedAt"> · revoked {{ shortDate(k.revokedAt) }}</template>
+               <template v-if="k.retireAt">{{ t(k.lifecycle === 'retired' ? 'keys.leftAt' : 'keys.leavesAt', { at: shortDate(k.retireAt) }) }}</template>
+               <template v-if="k.revokedAt">{{ t('keys.revokedAt', { at: shortDate(k.revokedAt) }) }}</template>
             </p>
             <p v-if="k.revokeReason ?? k.retireReason" class="mt-1 text-xs italic text-slate-500 dark:text-slate-400">
-               “{{ k.revokeReason ?? k.retireReason }}”
+               {{ t('keys.quoted', { reason: k.revokeReason ?? k.retireReason ?? '' }) }}
             </p>
          </div>
          <div v-if="live && canManage" class="flex shrink-0 gap-2">
@@ -44,6 +46,13 @@
 <script setup lang="ts">
 const
    { k, setName, canManage } = defineProps<{ k: KeyView, setName: string, canManage: boolean }>(),
+   { t } = useMsg(),
+   stage: Record<KeyLifecycle, MessageKey> = {
+      active: 'keys.lifecycleActive',
+      retiring: 'keys.lifecycleRetiring',
+      retired: 'keys.lifecycleRetired',
+      revoked: 'keys.lifecycleRevoked'
+   },
    live = computed(() => k.lifecycle === 'active' || k.lifecycle === 'retiring'),
    oddAlg = computed(() => !/^(RS|PS|ES)(256|384|512)$|^(EdDSA|Ed25519)$/.test(k.jwk.alg ?? '')),
    shortDate = (iso: string) => new Date(iso).toLocaleString(),

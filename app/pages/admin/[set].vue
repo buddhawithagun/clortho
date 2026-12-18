@@ -5,14 +5,14 @@
             ref="back"
             class="inline-flex items-center gap-1 text-slate-500 transition-colors duration-200 hover:text-indigo-600
                dark:text-slate-400 dark:hover:text-indigo-400"
-            title="Back to all sets" @click="exists ? navigateTo('/admin') : confirming = true">
-            <Icon name="lucide:arrow-left" aria-hidden="true" /> Back
+            :title="t('setPage.backTitle')" @click="exists ? navigateTo('/admin') : confirming = true">
+            <Icon name="lucide:arrow-left" aria-hidden="true" /> {{ t('setPage.back') }}
          </button>
          <Transition name="fade">
          <span v-if="confirming" role="alert" class="flex items-center gap-2 text-amber-600 dark:text-amber-400">
-            Nothing has been saved. Leave anyway?
-            <button class="rounded-lg bg-rose-700 px-2 py-0.5 text-xs text-white hover:bg-rose-800" title="Discard and go back" @click="navigateTo('/admin')">Leave</button>
-            <button class="rounded-lg border border-slate-300 px-2 py-0.5 text-xs dark:border-white/10" title="Keep editing" @click="stay">Stay</button>
+            {{ t('setPage.unsaved') }}
+            <button class="rounded-lg bg-rose-700 px-2 py-0.5 text-xs text-white hover:bg-rose-800" :title="t('setPage.leaveTitle')" @click="navigateTo('/admin')">{{ t('setPage.leave') }}</button>
+            <button class="rounded-lg border border-slate-300 px-2 py-0.5 text-xs dark:border-white/10" :title="t('setPage.stayTitle')" @click="stay">{{ t('setPage.stay') }}</button>
          </span>
          </Transition>
       </div>
@@ -24,7 +24,7 @@
          v-if="exists && detail" :set-name="setName" :owner="detail.owner" :admins="detail.admins"
          :can-manage="detail.canManage" :keys="detail.keys" @saved="refresh()" />
       <p v-if="!exists" class="mt-2 text-xs text-slate-500 dark:text-slate-400">
-         New set: nothing is saved until the first key is generated.
+         {{ t('setPage.newHint') }}
       </p>
       <PublicJwks v-if="exists && !collision" :set-name="setName" :version="detail" class="mt-5" />
       <Transition name="fade">
@@ -32,16 +32,16 @@
       </Transition>
 
       <div class="mt-10 flex items-baseline justify-between">
-         <h2 id="keys-heading" tabindex="-1" class="text-lg font-semibold tracking-tight">Keys</h2>
+         <h2 id="keys-heading" tabindex="-1" class="text-lg font-semibold tracking-tight">{{ t('setPage.keysHeading') }}</h2>
          <Transition name="fade">
          <button
             v-if="inactiveCount" :aria-pressed="showInactive"
             class="inline-flex items-center gap-1 text-xs text-slate-500 transition-colors duration-200 hover:text-indigo-600
                dark:text-slate-400 dark:hover:text-indigo-400"
-            :title="showInactive ? 'Hide retired and revoked keys' : 'Show retired and revoked keys'"
+            :title="t(showInactive ? 'setPage.hideInactiveTitle' : 'setPage.showInactiveTitle')"
             @click="showInactive = !showInactive">
             <Icon :name="showInactive ? 'lucide:eye-off' : 'lucide:eye'" aria-hidden="true" />
-            {{ showInactive ? 'Hide' : 'Show' }} {{ inactiveCount }} inactive
+            {{ t(showInactive ? 'setPage.hideInactive' : 'setPage.showInactive', { count: inactiveCount }) }}
          </button>
          </Transition>
       </div>
@@ -50,7 +50,7 @@
             v-for="k in visibleKeys" :key="k.jwk.kid" :k="k" :set-name="setName" :can-manage="canManage"
             @done="keyDone(k.jwk.kid)" />
          <li v-if="!visibleKeys.length" key="empty" class="py-6 text-center text-sm text-slate-500 dark:text-slate-400">
-            {{ detail?.keys.length ? 'No active keys; all are retired or revoked.' : 'No keys in this set yet.' }}
+            {{ t(detail?.keys.length ? 'setPage.noActive' : 'setPage.noKeys') }}
          </li>
       </TransitionGroup>
 
@@ -73,6 +73,7 @@ const
    showInactive = ref(false),
    retireTimer = ref<ReturnType<typeof setTimeout>>(),
    back = useTemplateRef<HTMLButtonElement>('back'),
+   { t } = useMsg(),
    stay = () => (confirming.value = false, back.value?.focus()),
    live = (k: KeyView) => k.lifecycle === 'active' || k.lifecycle === 'retiring',
    canManage = computed(() => detail.value?.canManage ?? false),

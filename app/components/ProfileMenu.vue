@@ -3,7 +3,7 @@
       <button
          ref="trigger"
          class="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full ring-1 ring-slate-200 transition-all duration-200 hover:ring-2 hover:ring-indigo-400/60 dark:ring-white/10"
-         :aria-expanded="open" :aria-controls="panelId" title="Account" :aria-label="`Account menu for ${me?.name ?? 'you'}`"
+         :aria-expanded="open" :aria-controls="panelId" :title="t('profile.title')" :aria-label="t('profile.aria', { name: me?.name ?? t('profile.you') })"
          @click="open = !open">
          <img v-if="photoOk" :src="photoSrc" alt="" class="h-full w-full object-cover" @error="photoOk = false">
          <span v-else class="flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-500 to-violet-500 text-xs font-semibold text-white">
@@ -33,7 +33,7 @@
             <button
                class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-rose-600 transition-colors duration-200 hover:bg-rose-500/10 dark:text-rose-400"
                @click="signOut">
-               <Icon name="lucide:log-out" aria-hidden="true" /> Sign out
+               <Icon name="lucide:log-out" aria-hidden="true" /> {{ t('profile.signOut') }}
             </button>
          </div>
       </Transition>
@@ -50,6 +50,7 @@ const
    panel = ref<HTMLElement>(),
    panelId = useId(),
    me = ref<MeResponse>(),
+   { t } = useMsg(),
    initials = computed(() => {
       const
          raw = me.value?.name ?? '?',

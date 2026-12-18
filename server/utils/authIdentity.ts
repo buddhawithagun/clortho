@@ -14,10 +14,10 @@ export const authIdentity = (config: AuthConfig, profile: Record<string, unknown
       groups = config.provider === 'oidc' || config.provider === 'okta' ? profile.groups : []
    if (!id || (!microsoft && !github && id !== profile.sub) ||
       (microsoft && !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/.test(id)))
-      throw createError({ statusCode: 401, statusMessage: 'Invalid identity' })
+      throw createError({ statusCode: 401, statusMessage: msg('auth.invalidIdentity') })
    if (!Array.isArray(groups) && groups !== undefined ||
       Array.isArray(groups) && (groups.length > 100 || !groups.every(group => Boolean(text(group)))))
-      throw createError({ statusCode: 401, statusMessage: 'Invalid groups' })
+      throw createError({ statusCode: 401, statusMessage: msg('auth.invalidGroups') })
    // Graph mail/UPN are directory attributes, not verified-email claims; trusting them is a
    // single-tenant policy decision the deployment must opt into via TRUST_TENANT_EMAILS.
    const microsoftEmail = text(profile.mail) ?? text(profile.userPrincipalName)

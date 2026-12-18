@@ -1,24 +1,24 @@
 export default defineEventHandler(async event => {
    const valid = validateSetName(getRouterParam(event, 'set') ?? '')
-   if (!valid.ok) return problem(event, 400, 'invalid-set-name', 'Invalid set name', valid.reason)
+   if (!valid.ok) return problem(event, 400, 'invalid-set-name', msg('name.invalid'), valid.reason)
 
    const body = await readBody<{ id?: unknown, email?: unknown, name?: unknown }>(event).catch(() => undefined)
    if (!body || typeof body !== 'object')
-      return problem(event, 400, 'invalid-owner', 'Owner must be a member reference')
+      return problem(event, 400, 'invalid-owner', msg('owner.invalid'))
    const
       id = typeof body.id === 'string' ? body.id.trim() : undefined,
       email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : undefined,
       name = typeof body.name === 'string' ? body.name.trim() : undefined
    if (!id && !email)
-      return problem(event, 400, 'invalid-owner', 'Owner requires an id or email')
+      return problem(event, 400, 'invalid-owner', msg('owner.needsId'))
 
    const principal = event.context.principal!
    try {
       for (let attempt = 0; attempt < 2; attempt++) {
          const doc = await readSet(valid.name)
-         if (!doc) return problem(event, 404, 'unknown-set', 'Set not found')
+         if (!doc) return problem(event, 404, 'unknown-set', msg('sets.notFound'))
          if (!isSetOwner(principal, doc))
-            return problem(event, 403, 'forbidden', 'Only the owner can transfer ownership', 'Ask the current owner or a sysadmin.')
+            return problem(event, 403, 'forbidden', msg('owner.onlyOwner'), msg('owner.onlyOwnerHint'))
          if (!doc._etag) throw new RepoError('conflict', 'set state could not be read for update')
          const
             previous = setOwner(doc),

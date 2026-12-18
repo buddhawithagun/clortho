@@ -11,24 +11,24 @@ export const checkImportKey = async (raw: unknown)
       alg = typeof key.alg === 'string' && key.alg ? key.alg : INFER[shape],
       known = !!alg && IMPORT_ALGS.includes(alg as KnownAlg),
       matches = known && (SHAPE[alg!] ?? 'RSA') === shape
-   if (PRIVATE_FIELDS.some(f => f in key)) return { ok: false, kid: given, reason: 'private key material' }
+   if (PRIVATE_FIELDS.some(f => f in key)) return { ok: false, kid: given, reason: msg('import.privateKey') }
    if (!['RSA', 'EC', 'OKP'].includes(String(key.kty)))
-      return { ok: false, kid: given, reason: `unknown key type ${String(key.kty)}` }
+      return { ok: false, kid: given, reason: msg('import.unknownKty', { kty: String(key.kty) }) }
    let bits: number | undefined
    try {
       bits = createPublicKey({ key: key as JsonWebKey, format: 'jwk' })
          .asymmetricKeyDetails?.modulusLength
       matches && await importJWK({ ...key, alg }, alg)
    } catch {
-      return { ok: false, kid: given, reason: 'invalid key' }
+      return { ok: false, kid: given, reason: msg('import.invalidKey') }
    }
    const
       kid = given || await calculateJwkThumbprint(key as Parameters<typeof calculateJwkThumbprint>[0]),
       warn = [
-         !alg && 'no algorithm',
-         alg && !known && `unrecognized algorithm ${alg}`,
-         known && !matches && 'alg does not match key type',
-         key.kty === 'RSA' && bits && bits < 2048 && 'RSA key under 2048 bits'
+         !alg && msg('import.noAlg'),
+         alg && !known && msg('import.unknownAlg', { alg }),
+         known && !matches && msg('import.algMismatch'),
+         key.kty === 'RSA' && bits && bits < 2048 && msg('import.weakRsa')
       ].filter(w => typeof w === 'string')
    return { ok: true, jwk: projectPublicJwk(key, kid, alg), warn }
 }

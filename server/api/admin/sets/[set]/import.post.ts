@@ -1,19 +1,19 @@
 export default defineEventHandler(async event => {
    const valid = validateSetName(getRouterParam(event, 'set') ?? '')
-   if (!valid.ok) return problem(event, 400, 'invalid-set-name', 'Invalid set name', valid.reason)
+   if (!valid.ok) return problem(event, 400, 'invalid-set-name', msg('name.invalid'), valid.reason)
 
    const body = await readBody<{ jwks?: string | object, url?: string }>(event).catch(() => undefined)
    if (!body || !body.jwks === !body.url)
-      return problem(event, 400, 'invalid-import', 'Provide exactly one of jwks or url')
+      return problem(event, 400, 'invalid-import', msg('import.oneSource'))
 
    const principal = event.context.principal!
    try {
       const existing = await readSet(valid.name)
       if (existing && !canManageSet(principal, existing))
-         return problem(event, 403, 'forbidden', 'Not a member of this set', 'Ask the set owner to add you, or contact a sysadmin.')
+         return problem(event, 403, 'forbidden', msg('errors.forbidden'), msg('errors.forbiddenHint'))
 
       const source = await loadSource(body)
-      if (!source.ok) return problem(event, 400, 'invalid-import', 'Could not read keys', source.reason)
+      if (!source.ok) return problem(event, 400, 'invalid-import', msg('import.unreadableSource'), source.reason)
 
       const
          at = new Date().toISOString(),
@@ -29,7 +29,7 @@ export default defineEventHandler(async event => {
          }
          const { jwk } = checked
          if (have.has(jwk.kid)) {
-            skipped.push({ kid: jwk.kid, reason: 'already exists' })
+            skipped.push({ kid: jwk.kid, reason: msg('import.exists') })
             continue
          }
          have.add(jwk.kid)
@@ -48,7 +48,7 @@ export default defineEventHandler(async event => {
       const imported = await persistEntries(valid.name, entries, '', principal)
       entries
          .filter(e => !imported.includes(e.jwk.kid))
-         .forEach(e => skipped.push({ kid: e.jwk.kid, reason: 'already exists' }))
+         .forEach(e => skipped.push({ kid: e.jwk.kid, reason: msg('import.exists') }))
       return {
          imported,
          skipped,
@@ -64,22 +64,25 @@ const
 
    loadSource = async (body: { jwks?: string | object, url?: string })
       : Promise<{ ok: true, keys: unknown[] } | { ok: false, reason: string }> => {
-      let parsed: unknown
+      let parsed: unknown, step: MessageKey = 'import.invalidJson'
       try {
          if (body.url) {
+            step = 'import.invalidUrl'
             const url = new URL(body.url)
-            if (url.protocol !== 'https:' && !isLocal(url)) return { ok: false, reason: 'URL must use https' }
+            if (url.protocol !== 'https:' && !isLocal(url)) return { ok: false, reason: msg('import.httpsRequired') }
+            step = 'import.fetchFailed'
             const res = await fetch(url, { signal: AbortSignal.timeout(10000), headers: { accept: 'application/json' } })
-            if (!res.ok) return { ok: false, reason: `URL returned HTTP ${res.status}` }
+            if (!res.ok) return { ok: false, reason: msg('import.httpStatus', { status: res.status }) }
+            step = 'import.invalidJson'
             parsed = await res.json()
          } else parsed = typeof body.jwks === 'string' ? JSON.parse(body.jwks) : body.jwks
-      } catch (e) {
-         return { ok: false, reason: e instanceof Error ? e.message : 'unreadable input' }
+      } catch {
+         return { ok: false, reason: msg(step) }
       }
       const doc = parsed as { keys?: unknown, kty?: unknown } | null
       return Array.isArray(doc?.keys)
          ? { ok: true, keys: doc.keys }
          : typeof doc?.kty === 'string'
             ? { ok: true, keys: [doc] }
-            : { ok: false, reason: 'Expected a JWKS ({ "keys": [...] }) or a single JWK' }
+            : { ok: false, reason: msg('import.badShape') }
    }

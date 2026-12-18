@@ -10,7 +10,7 @@
          <button class="rounded-xl border border-slate-300 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 transition-all duration-200 px-3 py-1 text-sm" title="Copy the private key as a JWK" @click="copy(privateJwkJson)">
             Copy private JWK
          </button>
-         <button class="ml-auto rounded-xl border border-slate-300 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 transition-all duration-200 px-3 py-1 text-sm" title="Hide the private key. It cannot be shown again." @click="emit('dismiss')">
+         <button class="ml-auto rounded-xl border border-slate-300 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/5 transition-all duration-200 px-3 py-1 text-sm" title="Hide the private key. It cannot be shown again." @click="dismiss">
             I copied it, dismiss
          </button>
       </div>
@@ -29,6 +29,11 @@ const
    copy = async (text: string) => {
       await navigator.clipboard.writeText(text)
       copied.value = true
+   },
+   dismiss = async () => {
+      emit('dismiss')
+      await nextTick()
+      document.getElementById('keys-heading')?.focus()
    }
 
 onBeforeUnmount(() => { copied.value = false })

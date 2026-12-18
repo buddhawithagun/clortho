@@ -11,7 +11,7 @@
          Removes the set and its JWKS URL immediately. Verifiers still using it will start rejecting tokens.
          The name becomes available again.
       </p>
-      <form class="mt-3 flex flex-wrap items-end gap-3" @submit.prevent="run">
+      <form class="mt-3 flex flex-wrap items-end gap-3" @submit.prevent="run" @keydown.esc="cancel">
          <label class="text-sm">
             Type <span class="font-mono">{{ setName }}</span> to confirm
             <input
@@ -22,9 +22,9 @@
          <button
             :disabled="busy || typed !== setName" :aria-busy="busy"
             :title="typed === setName ? 'Delete permanently' : 'Type the set name to enable'"
-            class="inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-4 py-2 text-sm text-white shadow-lg shadow-rose-500/20
-               transition-all duration-200 hover:bg-rose-500 disabled:opacity-50">
-            <Icon name="lucide:trash-2" />
+            class="inline-flex items-center gap-1.5 rounded-xl bg-rose-700 px-4 py-2 text-sm text-white shadow-lg shadow-rose-500/20
+               transition-all duration-200 hover:bg-rose-800 disabled:opacity-50">
+            <Icon name="lucide:trash-2" aria-hidden="true" />
             {{ busy ? 'Deleting…' : 'Delete set' }}
          </button>
       </form>
@@ -38,6 +38,8 @@ const
    typed = ref(''),
    busy = ref(false),
    error = ref(''),
+
+   cancel = () => (typed.value = '', error.value = '', (document.activeElement as HTMLElement | null)?.blur()),
 
    run = async () => {
       busy.value = true

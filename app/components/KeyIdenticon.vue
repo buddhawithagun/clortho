@@ -1,5 +1,5 @@
 <template>
-   <svg :viewBox="`0 0 5 5`" :width="size" :height="size" class="rounded-lg ring-1 ring-slate-200 dark:ring-white/10" role="img" :aria-label="`Key ${kid}`">
+   <svg :viewBox="`0 0 5 5`" :width="size" :height="size" class="rounded-lg ring-1 ring-slate-200 dark:ring-white/10" aria-hidden="true">
       <rect width="5" height="5" :fill="bg" />
       <rect v-for="c in cells" :key="`${c.x}-${c.y}`" :x="c.x" :y="c.y" width="1" height="1" :fill="fg" />
    </svg>

@@ -1,5 +1,10 @@
 <template>
    <div class="min-h-screen">
+      <a
+         href="#main"
+         class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:px-3 focus:py-2 focus:bg-neutral-900 focus:text-white">
+         Skip to content
+      </a>
       <header
          class="sticky top-0 z-40 border-b border-slate-200/60 bg-white/60 backdrop-blur-xl dark:border-white/10 dark:bg-slate-950/60">
          <nav class="mx-auto flex max-w-5xl items-center justify-between px-6 py-3">
@@ -14,7 +19,7 @@
             <ProfileMenu />
          </nav>
       </header>
-      <main class="mx-auto max-w-5xl px-6 py-6">
+      <main id="main" tabindex="-1" class="mx-auto max-w-5xl px-6 py-6">
          <slot />
       </main>
       <footer class="mx-auto max-w-5xl px-6 py-8 text-xs text-slate-500 dark:text-slate-400">

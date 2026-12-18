@@ -3,7 +3,7 @@
       <div class="relative">
          <input
             ref="field" v-model="model" autocomplete="off" spellcheck="false" :placeholder="placeholder"
-            :aria-label="label" :aria-invalid="state === 'unavailable'" :aria-describedby="statusId"
+            :aria-label="label" :aria-invalid="state === 'unavailable' || undefined" :aria-describedby="statusId" required
             class="block w-full rounded-xl border bg-white pl-3 pr-9 font-mono focus:outline-none focus:ring-2 dark:bg-slate-900"
             :class="[ring[state], large ? 'py-1 text-3xl font-semibold tracking-tight' : 'py-2 text-sm']">
          <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center" aria-hidden="true">

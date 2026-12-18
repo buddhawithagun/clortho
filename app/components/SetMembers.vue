@@ -15,23 +15,18 @@
          <span v-for="a in editing ? [] : admins" :key="label(a)" class="rounded-full bg-slate-500/10 px-2 py-0.5 ring-1 ring-slate-500/30">{{ label(a) }}</span>
          <Transition name="swap">
          <button
-            v-if="canManage && !editing" class="inline-flex items-center gap-1 transition-colors duration-200 hover:text-indigo-600 dark:hover:text-indigo-400"
+            v-if="canManage && !editing" ref="editBtn" class="inline-flex items-center gap-1 transition-colors duration-200 hover:text-indigo-600 dark:hover:text-indigo-400"
             title="Edit set admins" aria-label="Edit set admins" @click="begin">
-            <Icon name="lucide:pencil" /> Edit
+            <Icon name="lucide:pencil" aria-hidden="true" /> Edit
          </button>
          </Transition>
       </div>
-      <Transition name="slide-y">
-      <div v-if="editing" class="grid"><div class="min-h-0 space-y-2 pt-2">
-         <div v-for="(a, i) in draft" :key="i" class="flex items-center gap-2 text-xs">
-            <span class="rounded-full bg-slate-500/10 px-2 py-0.5 ring-1 ring-slate-500/30">{{ label(a) }}</span>
-            <button
-               class="rounded-lg border border-rose-300 px-2 py-0.5 text-rose-600 transition-all duration-200 hover:bg-rose-50 dark:border-rose-400/30 dark:text-rose-400 dark:hover:bg-rose-400/10"
-               :title="`Remove ${label(a)}`" @click="draft.splice(i, 1)">Remove</button>
-         </div>
+      <Transition name="slide-y" @after-enter="emailInput?.focus()">
+      <div v-if="editing" class="grid" @keydown.esc="close"><div class="min-h-0 space-y-2 pt-2">
+         <AdminChips v-if="draft.length" ref="chips" :items="draft" :label="label" @remove="remove" />
          <div class="flex flex-wrap items-center gap-2">
             <input
-               v-model="email" type="email" placeholder="email" :list="listId" aria-label="Admin email"
+               ref="emailInput" v-model="email" type="email" placeholder="email" :list="listId" aria-label="Admin email" :aria-describedby="error ? `${listId}-err` : undefined"
                class="w-56 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs focus:outline-none
                   focus:ring-2 focus:ring-indigo-500/50 dark:border-white/10 dark:bg-slate-900"
                @input="autofill" @keydown.enter="add">
@@ -49,17 +44,17 @@
                   hover:bg-slate-100 disabled:opacity-50 dark:border-white/10 dark:hover:bg-white/5"
                title="Add this admin" @click="add">Add</button>
          </div>
-         <p v-if="error" role="alert" class="text-xs text-rose-600 dark:text-rose-400">{{ error }}</p>
+         <p v-if="error" :id="`${listId}-err`" role="alert" class="text-xs text-rose-600 dark:text-rose-400">{{ error }}</p>
          <div class="flex gap-2">
             <button
                :disabled="busy"
-               class="rounded-lg bg-emerald-600 px-2 py-1 text-xs text-white transition-all duration-200
-                  hover:bg-emerald-500 disabled:opacity-50"
+               class="rounded-lg bg-emerald-700 px-2 py-1 text-xs text-white transition-all duration-200
+                  hover:bg-emerald-800 disabled:opacity-50"
                title="Save admin list" @click="save">Save</button>
             <button
                class="rounded-lg border border-slate-300 px-2 py-1 text-xs transition-all duration-200
                   hover:bg-slate-100 dark:border-white/10 dark:hover:bg-white/5"
-               title="Discard changes" @click="editing = false">Cancel</button>
+               title="Discard changes" @click="close">Cancel</button>
          </div>
       </div></div>
       </Transition>
@@ -80,6 +75,9 @@ const
    name = ref(''),
    busy = ref(false),
    error = ref(''),
+   editBtn = useTemplateRef('editBtn'),
+   emailInput = useTemplateRef('emailInput'),
+   chips = useTemplateRef('chips'),
    label = (m: SetMemberRef) => m.name ?? m.email ?? m.id ?? 'unknown',
    suggestions = computed(() => {
       const taken = new Set([owner?.email, ...draft.value.map(a => a.email)].filter(Boolean)
@@ -91,6 +89,11 @@ const
    begin = () => (draft.value = admins.map(a => ({ ...a })), email.value = '', name.value = '',
       error.value = '', editing.value = true),
 
+   close = () => (editing.value = false, nextTick(() => editBtn.value?.focus())),
+
+   remove = (i: number) => (draft.value.splice(i, 1), nextTick(() =>
+      chips.value?.focus(i) || chips.value?.focus(i - 1) || emailInput.value?.focus())),
+
    autofill = () => {
       const hit = suggestions.value.find(([value]) => value === email.value)
       hit && hit[1] !== hit[0] && (name.value = hit[1])
@@ -100,17 +103,14 @@ const
       const value = email.value.trim()
       if (!value) return
       draft.value.push({ email: value, ...name.value.trim() && { name: name.value.trim() } })
-      email.value = ''
-      name.value = ''
+      email.value = '', name.value = ''
    },
 
    save = async () => {
-      busy.value = true
-      error.value = ''
+      busy.value = true, error.value = ''
       try {
          await adminFetch(`/api/admin/sets/${setName}/members`, { method: 'PUT', body: { admins: draft.value } })
-         editing.value = false
-         emit('saved')
+         close(), emit('saved')
       } catch (e) {
          error.value = (e as Error).message
       } finally {

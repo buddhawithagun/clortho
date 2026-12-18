@@ -8,7 +8,7 @@
                <label
                   v-for="a in algs" :key="a.value"
                   class="group relative cursor-pointer rounded-lg px-3 py-1.5 transition-colors duration-200
-                     has-[:checked]:bg-indigo-500 has-[:checked]:text-white has-[:focus-visible]:ring-2
+                     has-[:checked]:bg-indigo-700 has-[:checked]:text-white has-[:focus-visible]:ring-2
                      has-[:focus-visible]:ring-indigo-500/50 not-has-[:checked]:hover:bg-slate-100
                      dark:not-has-[:checked]:hover:bg-white/5">
                   <input v-model="alg" type="radio" name="alg" :value="a.value" class="sr-only" :aria-describedby="`alg-${a.value}`">
@@ -25,8 +25,8 @@
          </fieldset>
          <button
             :disabled="busy" :aria-busy="busy" :title="`Generate a new ${alg} key pair and publish the public half`"
-            class="inline-flex items-center gap-1.5 bg-gradient-to-r from-indigo-500 to-violet-500 text-white hover:from-indigo-400 hover:to-violet-400 rounded-xl shadow-lg shadow-indigo-500/20 transition-all duration-200 disabled:opacity-50 px-4 py-2 text-sm">
-            <Icon :name="busy ? 'lucide:loader-circle' : 'lucide:key-round'" :class="{ 'animate-spin': busy }" />
+            class="inline-flex items-center gap-1.5 bg-gradient-to-r from-indigo-700 to-violet-700 text-white hover:from-indigo-800 hover:to-violet-800 rounded-xl shadow-lg shadow-indigo-500/20 transition-all duration-200 disabled:opacity-50 px-4 py-2 text-sm">
+            <Icon :name="busy ? 'lucide:loader-circle' : 'lucide:key-round'" :class="{ 'animate-spin': busy }" aria-hidden="true" />
             {{ busy ? 'Generating…' : 'Generate' }}
          </button>
       </form>

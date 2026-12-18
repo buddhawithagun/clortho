@@ -1,8 +1,9 @@
 <template>
    <div ref="root" class="relative">
       <button
+         ref="trigger"
          class="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full ring-1 ring-slate-200 transition-all duration-200 hover:ring-2 hover:ring-indigo-400/60 dark:ring-white/10"
-         aria-haspopup="menu" :aria-expanded="open" title="Account" :aria-label="`Account menu for ${me?.name ?? 'you'}`"
+         :aria-expanded="open" :aria-controls="panelId" title="Account" :aria-label="`Account menu for ${me?.name ?? 'you'}`"
          @click="open = !open">
          <img v-if="photoOk" :src="photoSrc" alt="" class="h-full w-full object-cover" @error="photoOk = false">
          <span v-else class="flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-500 to-violet-500 text-xs font-semibold text-white">
@@ -13,7 +14,7 @@
          enter-active-class="transition duration-150 ease-out" enter-from-class="scale-95 opacity-0"
          leave-active-class="transition duration-100 ease-in" leave-to-class="scale-95 opacity-0">
          <div
-            v-if="open" role="menu" aria-label="Account" @keydown.esc="open = false"
+            v-if="open" :id="panelId" ref="panel"
             class="absolute right-0 z-50 mt-2 w-72 origin-top-right rounded-2xl border border-slate-200 bg-white/90 p-2 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-slate-900/90">
             <div class="flex items-center gap-3 rounded-xl px-3 py-3">
                <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full ring-1 ring-slate-200 dark:ring-white/10">
@@ -31,8 +32,8 @@
             <div class="my-1 border-t border-slate-200 dark:border-white/10" />
             <button
                class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-rose-600 transition-colors duration-200 hover:bg-rose-500/10 dark:text-rose-400"
-               role="menuitem" @click="signOut">
-               <Icon name="lucide:log-out" /> Sign out
+               @click="signOut">
+               <Icon name="lucide:log-out" aria-hidden="true" /> Sign out
             </button>
          </div>
       </Transition>
@@ -45,6 +46,9 @@ const
    open = ref(false),
    photoOk = ref(false),
    root = ref<HTMLElement>(),
+   trigger = ref<HTMLButtonElement>(),
+   panel = ref<HTMLElement>(),
+   panelId = useId(),
    me = ref<MeResponse>(),
    initials = computed(() => {
       const
@@ -62,7 +66,12 @@ const
       root.value && !root.value.contains(e.target as Node) && (open.value = false)
    },
 
-   onKey = (e: KeyboardEvent) => { e.key === 'Escape' && (open.value = false) }
+   onKey = (e: KeyboardEvent) => {
+      e.key === 'Escape' && open.value && (open.value = false, trigger.value?.focus())
+   }
+
+watch(open, isOpen => isOpen && nextTick(() =>
+   panel.value?.querySelector<HTMLElement>('a[href], button, input:checked, [tabindex]:not([tabindex="-1"])')?.focus()))
 
 onMounted(async () => {
    document.addEventListener('click', onDocClick)

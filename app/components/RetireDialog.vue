@@ -57,9 +57,7 @@ const emit = defineEmits<{ done: [] }>()
 
 const
    { setName, kid, retireAt } = defineProps<{ setName: string, kid: string, retireAt?: string }>(),
-   openKid = useState<string | null>('retire-dialog-open', () => null),
-   open = computed({ get: () => openKid.value === kid, set: v => openKid.value = v ? kid : null }),
-   triggerEl = useTemplateRef<HTMLButtonElement>('trigger'),
+   { open, close } = useKeyDialog('retire-dialog-open', () => kid),
    whenEl = useTemplateRef<HTMLInputElement>('whenInput'),
    hintId = useId(),
    errorId = useId(),
@@ -76,8 +74,6 @@ const
       return t('retire.preview', { at: d.toISOString().replace('T', ' ').slice(0, 16), hours })
    }),
    cancelable = computed(() => !!retireAt && new Date(retireAt) > new Date()),
-
-   close = () => (open.value = false, triggerEl.value?.focus()),
 
    send = async (request: () => Promise<unknown>, done: string) => {
       busy.value = true

@@ -1,3 +1,5 @@
+import { GEN_ALGS } from '#shared/algorithms'
+
 export default defineEventHandler(event => {
    const valid = validateSetName(getRouterParam(event, 'set') ?? '')
    setHeader(event, 'access-control-allow-origin', '*')
@@ -8,6 +10,6 @@ export default defineEventHandler(event => {
    return {
       issuer,
       jwks_uri: `${issuer}/.well-known/jwks.json`,
-      id_token_signing_alg_values_supported: APPROVED_ALGS
+      id_token_signing_alg_values_supported: GEN_ALGS
    }
 })

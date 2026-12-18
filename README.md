@@ -219,7 +219,6 @@ and verify the [request URL and proxy requirements](#sign-in-and-admin-access).
 2. Inspect the session cookie attributes (`HttpOnly`, `Secure`, `SameSite`). Replay an
    authenticated POST with correct/foreign/absent Origin; foreign and absent must get 403.
 3. Anonymous JWKS fetch works, admin API without a session → 401, admin page → sign-in redirect.
-4. Visibility button on a set page confirms one browser observation, not global propagation.
 
 ## Operational notes
 
@@ -227,7 +226,8 @@ and verify the [request URL and proxy requirements](#sign-in-and-admin-access).
   Review key state after any restore; revoke anything that should not have returned.
 - **Capacity**: 100 keys per set, 1 MiB document cap. Writes are rejected, never trimmed.
 - **Concurrency**: all mutations are etag-conditional; a concurrent change surfaces as 409
-  "modified concurrently; refresh and retry". Nothing retries automatically.
+  "modified concurrently; refresh and retry". Admin, owner and key writes
+  reread and retry once on conflict; other mutations surface the 409.
 - Set names: lowercase, 1-64 chars, `a-z0-9-`, no reserved names (`admin`, `api`, `index`) or `_`/`.`/`nuxt` prefixes. A deleted or renamed-away name can be reused, and
   verifiers still pointed at it will then trust the new set's keys.
 - **Name collisions (Cosmos)**: two admins creating the same name at the same moment can both

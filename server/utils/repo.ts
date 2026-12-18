@@ -38,7 +38,7 @@ export const readLive = async (setName: string): Promise<SetDoc[]> => store().re
 /** Reads a set; during a name collision, returns the copy whose first key this principal created. */
 export const readOwnSet = async (setName: string, owner: string): Promise<SetDoc | undefined> =>
    readSet(setName).catch(e => {
-   const own = e instanceof RepoError && e.code === 'duplicate' && e.docs.find(d => d.keys[0]?.createdBy === owner)
+      const own = e instanceof RepoError && e.code === 'duplicate' && e.docs.find(d => d.keys[0]?.createdBy === owner)
       if (!own) throw e
       return own
    })

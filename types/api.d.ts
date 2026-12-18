@@ -14,8 +14,6 @@ declare global {
       canManage: boolean
    }
 
-   type MembersResponse = { owner: SetMember | null, admins: SetMemberRef[], canManage: boolean }
-
    type GenerateResponse = {
       kid: string
       publicJwk: PublicJwk

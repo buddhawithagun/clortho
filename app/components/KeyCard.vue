@@ -44,6 +44,8 @@
 </template>
 
 <script setup lang="ts">
+import { KNOWN_ALGS } from '#shared/algorithms'
+
 const
    { k, setName, canManage } = defineProps<{ k: KeyView, setName: string, canManage: boolean }>(),
    { t } = useMsg(),
@@ -54,7 +56,7 @@ const
       revoked: 'keys.lifecycleRevoked'
    },
    live = computed(() => k.lifecycle === 'active' || k.lifecycle === 'retiring'),
-   oddAlg = computed(() => !/^(RS|PS|ES)(256|384|512)$|^(EdDSA|Ed25519)$/.test(k.jwk.alg ?? '')),
+   oddAlg = computed(() => !KNOWN_ALGS.includes(k.jwk.alg ?? '')),
    shortDate = (iso: string) => new Date(iso).toLocaleString(),
    pill = {
       active: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 ring-emerald-500/30',

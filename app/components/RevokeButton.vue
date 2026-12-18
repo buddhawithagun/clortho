@@ -43,17 +43,13 @@ const emit = defineEmits<{ done: [] }>()
 
 const
    { setName, kid } = defineProps<{ setName: string, kid: string }>(),
-   openKid = useState<string | null>('revoke-dialog-open', () => null),
-   open = computed({ get: () => openKid.value === kid, set: v => openKid.value = v ? kid : null }),
-   triggerEl = useTemplateRef<HTMLButtonElement>('trigger'),
+   { open, close } = useKeyDialog('revoke-dialog-open', () => kid),
    reasonEl = useTemplateRef<HTMLInputElement>('reasonInput'),
    reason = ref(''),
    busy = ref(false),
    error = ref(''),
    { toast } = useToast(),
    { t } = useMsg(),
-
-   close = () => (open.value = false, triggerEl.value?.focus()),
 
    confirm = async () => {
       busy.value = true

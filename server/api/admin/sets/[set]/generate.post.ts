@@ -1,9 +1,11 @@
+import { GEN_ALGS } from '#shared/algorithms'
+
 export default defineEventHandler(async event => {
    const valid = validateSetName(getRouterParam(event, 'set') ?? '')
    if (!valid.ok) return problem(event, 400, 'invalid-set-name', msg('name.invalid'), valid.reason)
 
    const body = await readBody<{ alg?: string, description?: unknown }>(event).catch(() => undefined)
-   if (!body || !APPROVED_ALGS.includes(body.alg as Alg))
+   if (!body || !GEN_ALGS.includes(body.alg as Alg))
       return problem(event, 400, 'invalid-alg', msg('keys.invalidAlg'))
    const description = parseDescription(body.description)
    if (description === undefined)

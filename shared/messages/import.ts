@@ -8,7 +8,6 @@ export const importMsgs = {
    invalidUrl: 'Not a valid URL',
    fetchFailed: 'Could not fetch the URL',
    invalidJson: 'Input is not valid JSON',
-   unreadable: 'unreadable input',
    badShape: 'Expected a JWKS ({ "keys": [...] }) or a single JWK',
    privateKey: 'private key material',
    unknownKty: 'unknown key type {kty}',

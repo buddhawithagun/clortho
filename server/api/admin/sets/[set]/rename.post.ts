@@ -9,7 +9,7 @@ export default defineEventHandler(async event => {
    if (to.name === valid.name) return problem(event, 400, 'same-name', msg('name.same'))
 
    try {
-      const doc = await readSet(valid.name)
+      const doc = await readOwnSet(valid.name, ownershipId(event.context.principal!))
       if (!doc?._etag) return problem(event, 404, 'unknown-set', msg('sets.notFound'))
       if (!canManageSet(event.context.principal!, doc))
          return problem(event, 403, 'forbidden', msg('errors.forbidden'), msg('errors.forbiddenHint'))

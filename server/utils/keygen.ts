@@ -1,12 +1,5 @@
 import { calculateJwkThumbprint, exportJWK, exportPKCS8, generateKeyPair } from 'jose'
-
-/** Algorithms allowed for key generation. */
-export const APPROVED_ALGS: readonly Alg[] = ['RS256', 'ES256', 'EdDSA']
-
-/** Algorithms accepted on import. Imported keys are publish-only (verification of old tokens). */
-export const IMPORT_ALGS: readonly string[] = [
-   'RS256', 'RS384', 'RS512', 'PS256', 'PS384', 'PS512', 'ES256', 'ES384', 'ES512', 'EdDSA', 'Ed25519'
-]
+import { GEN_ALGS } from '#shared/algorithms'
 
 const genOptions: Record<Alg, { extractable: true, modulusLength?: number, crv?: string }> = {
    RS256: { extractable: true, modulusLength: 3072 },
@@ -29,7 +22,7 @@ export const projectPublicJwk = (jwk: Record<string, unknown>, kid: string, alg?
 
 /** Generates a keypair for an approved alg. Private material is returned, never stored. */
 export const generateKey = async (alg: Alg) => {
-   if (!APPROVED_ALGS.includes(alg)) throw new Error(`algorithm ${alg} not approved`)
+   if (!GEN_ALGS.includes(alg)) throw new Error(`algorithm ${alg} not approved`)
    const
       { publicKey, privateKey } = await generateKeyPair(alg, genOptions[alg]),
       publicJwk = await exportJWK(publicKey),

@@ -43,6 +43,8 @@
 </template>
 
 <script setup lang="ts">
+import { GEN_ALGS } from '#shared/algorithms'
+
 const emit = defineEmits<{ done: [] }>()
 
 const
@@ -50,11 +52,8 @@ const
    alg = ref<Alg>('ES256'),
    { t } = useMsg(),
    { toast } = useToast(),
-   algs: { value: Alg, curve: string, tip: MessageKey }[] = [
-      { value: 'RS256', curve: 'RSA 3072', tip: 'generate.tipRS256' },
-      { value: 'ES256', curve: 'P-256', tip: 'generate.tipES256' },
-      { value: 'EdDSA', curve: 'Ed25519', tip: 'generate.tipEdDSA' }
-   ],
+   curves: Record<Alg, string> = { RS256: 'RSA 3072', ES256: 'P-256', EdDSA: 'Ed25519' },
+   algs = GEN_ALGS.map(value => ({ value, curve: curves[value], tip: `generate.tip${value}` as const })),
    busy = ref(false),
    error = ref(''),
    unknown = ref(false),

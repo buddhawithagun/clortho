@@ -13,6 +13,7 @@ export default defineEventHandler(async event => {
       if (!canManageSet(event.context.principal!, doc))
          return problem(event, 403, 'forbidden', msg('errors.forbidden'), msg('errors.forbiddenHint'))
       await deleteSet(doc, doc._etag, owner)
+      audit(event, { set: valid.name, action: 'set.delete', actor: actorOf(event) })
       setResponseStatus(event, 204)
       return null
    } catch (e) {

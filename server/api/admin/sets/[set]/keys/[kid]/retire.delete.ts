@@ -3,7 +3,7 @@ export default defineEventHandler(async event => {
    if (!valid.ok) return problem(event, 400, 'invalid-set-name', msg('name.invalid'), valid.reason)
 
    const kid = decodeURIComponent(getRouterParam(event, 'kid') ?? '')
-   return mutateKey(event, valid.name, kid, entry =>
+   return mutateKey(event, valid.name, kid, 'key.retire.cancel', entry =>
       entry.revokedAt
          ? { error: msg('keys.revokedImmutable') }
          : !entry.retireAt

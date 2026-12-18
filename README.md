@@ -27,6 +27,7 @@ persisted.
   - [Azure Linux App Service](#azure-linux-app-service)
   - [Staging verification](#staging-verification)
 - [Operational notes](#operational-notes)
+- [Logging](#logging)
 - [Theming](#theming)
 - [Customizing messages](#customizing-messages)
 - [Architecture](#architecture)
@@ -232,6 +233,26 @@ and verify the [request URL and proxy requirements](#sign-in-and-admin-access).
 - **Name collisions (Cosmos)**: two admins creating the same name at the same moment can both
   succeed. The set is then disabled (JWKS returns 409) and both creators are told who they
   collided with; either can rename or delete their copy to resolve it.
+
+## Logging
+
+`LOG_LEVEL`: `debug`, `info`, `warn`, or `error` (default `info`).
+
+Every request gets an `x-request-id` (a valid incoming header is reused,
+otherwise one is generated), echoed on the response and included on audit and
+access log lines. `LOG_LEVEL=debug` adds one access line per non-static request
+(method, path, status, duration).
+
+To ship entries elsewhere, add `server/plugins/log-sink.ts`:
+
+```ts
+export default defineNitroPlugin(nitroApp => {
+   nitroApp.hooks.hook('clortho:log', entry => fetch('https://logs.example', {
+      method: 'POST',
+      body: JSON.stringify(entry)
+   }))
+})
+```
 
 ## Theming
 

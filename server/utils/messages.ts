@@ -31,10 +31,10 @@ const
          const
             unknown: string[] = [],
             merged = merge(defaults, raw, unknown) as Messages
-         unknown.length && console.warn(`[messages] ignoring unknown keys in ${file}: ${unknown.join(', ')}`)
+         unknown.length && log.warn('messages: ignoring unknown keys', { file, keys: unknown })
          return merged
       } catch (e) {
-         console.warn(`[messages] using defaults, could not load ${file}: ${(e as Error).message}`)
+         log.warn('messages: using defaults, could not load file', { file, error: (e as Error).message })
          return defaults
       }
    }

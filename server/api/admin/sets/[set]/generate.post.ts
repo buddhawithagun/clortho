@@ -24,7 +24,9 @@ export default defineEventHandler(async event => {
       const existing = await readSet(valid.name)
       if (existing && !canManageSet(principal, existing))
          return problem(event, 403, 'forbidden', msg('errors.forbidden'), msg('errors.forbiddenHint'))
-      await persistEntries(valid.name, [entry], description, principal)
+      const note = { action: 'key.generate', actor: actorOf(event), kid, detail: body.alg }
+      await persistEntries(valid.name, [entry], description, principal, () => note)
+      audit(event, { set: valid.name, ...note })
       await readSet(valid.name)
    } catch (e) {
       return repoProblem(event, e)

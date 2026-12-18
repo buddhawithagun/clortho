@@ -12,8 +12,11 @@ export default defineEventHandler(async event => {
    if (reason === undefined)
       return problem(event, 400, 'invalid-reason', msg('keys.invalidReason', { max: MAX_DESCRIPTION }))
 
-   return mutateKey(event, valid.name, kid, entry =>
+   return mutateKey(event, valid.name, kid, 'key.retire', entry =>
       entry.revokedAt
          ? { error: msg('keys.revokedNoRetire') }
-         : { entry: { ...entry, retireAt: retireAt.toISOString(), ...reason && { retireReason: reason } } })
+         : {
+            entry: { ...entry, retireAt: retireAt.toISOString(), ...reason && { retireReason: reason } },
+            detail: retireAt.toISOString()
+         })
 })

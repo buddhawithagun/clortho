@@ -13,7 +13,9 @@ export default defineEventHandler(async event => {
       if (!doc?._etag) return problem(event, 404, 'unknown-set', msg('sets.notFound'))
       if (!canManageSet(event.context.principal!, doc))
          return problem(event, 403, 'forbidden', msg('errors.forbidden'), msg('errors.forbiddenHint'))
-      await renameSet(doc, doc._etag, to.name)
+      const note = { action: 'set.rename', actor: actorOf(event), detail: `${valid.name}→${to.name}` }
+      await renameSet(withAudit(doc, note), doc._etag, to.name)
+      audit(event, { set: to.name, ...note })
       return { setName: to.name }
    } catch (e) {
       return repoProblem(event, e)

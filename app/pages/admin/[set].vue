@@ -60,6 +60,8 @@
          class="mt-10" @done="refresh(true)" />
       <ImportKeys v-if="!collision && (!exists || canManage)" :set-name="setName" class="mt-4" @done="refresh(true)" />
 
+      <ActivityLog v-if="exists && !collision && canManage" :set-name="setName" class="mt-10" />
+
       <DeleteSet v-if="exists && canManage" :set-name="setName" class="mt-10" />
    </section>
 </template>

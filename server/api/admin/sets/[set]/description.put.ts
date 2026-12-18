@@ -13,8 +13,11 @@ export default defineEventHandler(async event => {
       if (!doc?._etag) return problem(event, 404, 'unknown-set', msg('sets.notFound'))
       if (!canManageSet(event.context.principal!, doc))
          return problem(event, 403, 'forbidden', msg('errors.forbidden'), msg('errors.forbiddenHint'))
-      const { description: _, ...rest } = doc
-      await replaceSet(description ? { ...rest, description } : rest, doc._etag)
+      const
+         { description: _, ...rest } = doc,
+         note = { action: 'set.description', actor: actorOf(event) }
+      await replaceSet(withAudit(description ? { ...rest, description } : rest, note), doc._etag)
+      audit(event, { set: valid.name, ...note })
       return { setName: valid.name, description }
    } catch (e) {
       return repoProblem(event, e)

@@ -31,3 +31,25 @@ export const revoke = {
    reasonPlaceholder: 'e.g. private key exposed',
    confirm: 'Revoke now'
 }
+
+/** Activity log strings. */
+export const activity = {
+   heading: 'Activity',
+   headingTitle: 'Show or hide the change history for this set',
+   listLabel: 'Activity log',
+   loading: 'Loading activity…',
+   empty: 'No activity yet.',
+   showAll: 'Show all ({count})',
+   showLess: 'Show fewer',
+   actions: {
+      keyGenerate: 'Generated key',
+      keyImport: 'Imported key',
+      keyRetire: 'Scheduled key retirement',
+      keyRetireCancel: 'Cancelled key retirement',
+      keyRevoke: 'Revoked key',
+      setRename: 'Renamed set',
+      setDescription: 'Changed description',
+      setAdmins: 'Changed admins',
+      setOwner: 'Transferred ownership'
+   }
+}

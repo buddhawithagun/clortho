@@ -53,7 +53,16 @@ declare global {
       admins?: SetMemberRef[]
       deletedAt?: string
       deletedBy?: string
+      audit?: AuditEntry[]
       _etag?: string
+   }
+
+   type AuditEntry = {
+      at: string
+      action: string
+      actor: string
+      kid?: string
+      detail?: string
    }
 
    type Principal = {

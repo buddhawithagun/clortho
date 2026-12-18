@@ -1,7 +1,7 @@
 import { auth, common, errors } from './common'
 import { deleteSet, description, name, rename, sets } from './sets'
 import { generate, keys } from './keys'
-import { retire, revoke } from './lifecycle'
+import { activity, retire, revoke } from './lifecycle'
 import { copy, jwks, reveal } from './publish'
 import { members, owner } from './access'
 import { importMsgs } from './import'
@@ -19,6 +19,7 @@ export const messages = {
    generate,
    retire,
    revoke,
+   activity,
    reveal,
    copy,
    jwks,

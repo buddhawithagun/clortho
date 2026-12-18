@@ -45,7 +45,14 @@ export default defineEventHandler(async event => {
       }
       if (!entries.length) return { imported: [], skipped, warnings: [] } satisfies ImportResult
 
-      const imported = await persistEntries(valid.name, entries, '', principal)
+      const
+         note = (added: string[]) => ({
+            action: 'key.import',
+            actor: actorOf(event),
+            detail: `${added.length} key(s)${body.url ? ` from ${body.url}` : ''}`
+         }),
+         imported = await persistEntries(valid.name, entries, '', principal, note)
+      imported.length && audit(event, { set: valid.name, ...note(imported) })
       entries
          .filter(e => !imported.includes(e.jwk.kid))
          .forEach(e => skipped.push({ kid: e.jwk.kid, reason: msg('import.exists') }))

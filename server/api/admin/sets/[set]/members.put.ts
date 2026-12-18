@@ -19,9 +19,21 @@ export default defineEventHandler(async event => {
          if (!doc._etag) throw new RepoError('conflict', 'set state could not be read for update')
          const
             owner = doc.owner ?? setOwner(doc) ?? undefined,
-            updated = { ...doc, admins, ...owner && { owner } }
+            label = (r: SetMemberRef) => r.email ?? r.id ?? '',
+            before = (doc.admins ?? []).map(label),
+            after = admins.map(label),
+            added = after.filter(a => !before.includes(a)),
+            removed = before.filter(b => !after.includes(b)),
+            note = {
+               action: 'set.admins',
+               actor: actorOf(event),
+               detail: [added.length && `+${added.join(',')}`, removed.length && `-${removed.join(',')}`]
+                  .filter(Boolean).join(' ')
+            },
+            updated = withAudit({ ...doc, admins, ...owner && { owner } }, note)
          try {
             await replaceSet(updated, doc._etag)
+            audit(event, { set: valid.name, ...note })
             return { owner: setOwner(updated), admins, canManage: canManageSet(principal, updated) }
          } catch (e) {
             if (!(e instanceof RepoError && e.code === 'conflict' && attempt === 0)) throw e

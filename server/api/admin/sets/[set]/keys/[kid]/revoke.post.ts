@@ -9,8 +9,11 @@ export default defineEventHandler(async event => {
    if (reason === undefined)
       return problem(event, 400, 'invalid-reason', msg('keys.invalidReason', { max: MAX_DESCRIPTION }))
 
-   return mutateKey(event, valid.name, kid, entry =>
+   return mutateKey(event, valid.name, kid, 'key.revoke', entry =>
       entry.revokedAt
          ? { error: msg('keys.alreadyRevoked') }
-         : { entry: { ...entry, revokedAt: new Date().toISOString(), ...reason && { revokeReason: reason } } })
+         : {
+            entry: { ...entry, revokedAt: new Date().toISOString(), ...reason && { revokeReason: reason } },
+            ...reason && { detail: reason }
+         })
 })

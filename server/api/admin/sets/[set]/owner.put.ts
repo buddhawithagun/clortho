@@ -29,9 +29,11 @@ export default defineEventHandler(async event => {
             kept = (doc.admins ?? []).filter(ref => !same(ref, owner)),
             demoted = previous && !same(owner, previous) && !kept.some(ref => same(ref, previous)),
             admins = demoted ? [...kept, previous] : kept,
-            updated = { ...doc, owner, admins }
+            note = { action: 'set.owner', actor: actorOf(event), detail: owner.email ?? owner.id },
+            updated = withAudit({ ...doc, owner, admins }, note)
          try {
             await replaceSet(updated, doc._etag)
+            audit(event, { set: valid.name, ...note })
             return { owner, admins, canManage: canManageSet(principal, updated) }
          } catch (e) {
             if (!(e instanceof RepoError && e.code === 'conflict' && attempt === 0)) throw e

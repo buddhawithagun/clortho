@@ -210,6 +210,8 @@ and verify the [request URL and proxy requirements](#sign-in-and-admin-access).
   database and `sets` container (PK `/id`) via IaC before first start.
 - Health check path: `/healthz` (process liveness only; it does not probe Cosmos). Enable
   Always On. Verify the proxy exposes the public HTTPS request URL as described above.
+- Readiness path: `/api/health` (checks storage; returns 200 when healthy, 503
+  when storage fails).
 
 ### Staging verification
 

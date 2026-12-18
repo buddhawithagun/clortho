@@ -1,5 +1,5 @@
 <template>
-   <div role="region" aria-labelledby="private-heading" class="mt-4 rounded-2xl bg-white/70 dark:bg-slate-900/60 border-2 border-amber-500 dark:border-amber-400 p-4">
+   <div ref="root" role="region" aria-labelledby="private-heading" class="mt-4 rounded-2xl bg-white/70 dark:bg-slate-900/60 border-2 border-amber-500 dark:border-amber-400 p-4">
       <p id="private-heading" role="alert" class="tracking-tight font-semibold text-amber-600 dark:text-amber-400">
          Private key, shown exactly once. It is not stored anywhere. Copy it now.
       </p>
@@ -24,6 +24,7 @@ const emit = defineEmits<{ dismiss: [] }>()
 
 const
    { result } = defineProps<{ result: GenerateResponse }>(),
+   root = useTemplateRef<HTMLElement>('root'),
    copied = ref(false),
    privateJwkJson = computed(() => JSON.stringify(result.privateJwk, null, 2)),
    copy = async (text: string) => {
@@ -36,5 +37,12 @@ const
       document.getElementById('keys-heading')?.focus()
    }
 
+onMounted(async () => {
+   await nextTick()
+   root.value?.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start'
+   })
+})
 onBeforeUnmount(() => { copied.value = false })
 </script>

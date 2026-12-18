@@ -3,6 +3,8 @@ declare module 'h3' {
       principal?: Principal
       requestId?: string
       messages?: Messages
+      tokenScope?: TokenScope
+      token?: ApiToken
    }
 }
 

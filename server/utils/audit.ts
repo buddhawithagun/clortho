@@ -1,9 +1,11 @@
 import type { H3Event } from 'h3'
 
-/** Returns the principal's audit identity: email when known, else display name. */
+/** Returns the audit identity: token label when token-authenticated, else email or display name. */
 export const actorOf = (event: H3Event) => {
-   const principal = event.context.principal!
-   return principal.email ?? principal.name
+   const
+      principal = event.context.principal!,
+      token = event.context.token
+   return token ? `token:${token.name} (${token.createdBy})` : principal.email ?? principal.name
 }
 
 /** Appends a timestamped audit entry to the set document, keeping the newest 200. */

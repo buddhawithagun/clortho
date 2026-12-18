@@ -50,6 +50,8 @@ declare global {
       deletedAt?: string
       deletedBy?: string
       audit?: AuditEntry[]
+      tokens?: ApiToken[]
+      principals?: Record<string, { principal: Principal, at: string }>
       _etag?: string
    }
 

@@ -1,0 +1,36 @@
+/** API token management error strings. */
+export const tokens = {
+   nameInvalid: 'Token name must be 1 to {max} characters',
+   expiresInvalid: 'expiresAt must be an ISO 8601 timestamp',
+   expiresPast: 'expiresAt must be in the future',
+   setCap: 'This set already has the maximum of {max} tokens',
+   userCap: 'You already have the maximum of {max} tokens',
+   notFound: 'Token not found',
+   title: 'API tokens',
+   nameLabel: 'Name',
+   expiry: {
+      d30: 'In 30 days',
+      d90: 'In 90 days',
+      d180: 'In 180 days',
+      d365: 'In 365 days',
+      never: 'Never'
+   },
+   create: 'Create',
+   created: 'Created',
+   lastUsed: 'Last used',
+   expires: 'Expires',
+   never: 'never',
+   revoke: 'Revoke',
+   confirm: 'Confirm',
+   copy: 'Copy',
+   copied: 'Token copied to clipboard',
+   onceWarning: 'Shown once. Store it securely.',
+   dismiss: 'Dismiss',
+   createdToast: 'Token "{name}" created',
+   revokedToast: 'Token revoked',
+   empty: 'No tokens yet.',
+   myTitle: 'My API tokens',
+   myIntro: 'Tokens act as you, with everything you can do.',
+   back: 'Back',
+   menu: 'My API tokens'
+}

@@ -27,6 +27,7 @@ persisted.
   - [Azure Linux App Service](#azure-linux-app-service)
   - [Staging verification](#staging-verification)
 - [Operational notes](#operational-notes)
+- [API tokens](#api-tokens)
 - [Logging](#logging)
 - [Theming](#theming)
 - [Customizing messages](#customizing-messages)
@@ -233,6 +234,41 @@ and verify the [request URL and proxy requirements](#sign-in-and-admin-access).
 - **Name collisions (Cosmos)**: two admins creating the same name at the same moment can both
   succeed. The set is then disabled (JWKS returns 409) and both creators are told who they
   collided with; either can rename or delete their copy to resolve it.
+
+## API tokens
+
+- **Set tokens** (`clts_...`) are created on the set page by its owner or
+  admins. They can only read that set and generate, import, retire, or revoke
+  its keys. They stop working when their creator can no longer manage the
+  set.
+- **Personal tokens** (`cltu_...`) are created under profile menu > "My API
+  tokens" and act as you.
+
+Every token request re-checks the token's creator against the `ADMIN_*` and
+`SYSADMIN_*` allowlists, using the creator's most recent sign-in. Group
+membership is only as fresh as that sign-in.
+
+Expiry defaults to 180 days; Never is available. A token is shown once and can
+be revoked at any time.
+Tokens cannot create other tokens.
+
+Send `Authorization: Bearer <token>`. Bearer requests skip the Origin check,
+but POSTs still need `Content-Type: application/json`.
+
+```sh
+BASE=https://clortho.example.com/api/admin/sets/my-set
+AUTH="Authorization: Bearer $TOKEN"
+JSON='Content-Type: application/json'
+
+curl -H "$AUTH" $BASE
+curl -H "$AUTH" -H "$JSON" -d '{"alg":"ES256"}' $BASE/generate
+curl -H "$AUTH" -H "$JSON" -d '{"retireAt":"2027-01-31T00:00:00Z"}' \
+   $BASE/keys/<kid>/retire
+curl -H "$AUTH" -H "$JSON" -d '{}' $BASE/keys/<kid>/revoke
+```
+
+The generate response contains the private key (`privateJwk`, `privatePkcs8`),
+so pipe it straight to secure storage.
 
 ## Logging
 

@@ -60,6 +60,7 @@
          class="mt-10" @done="refresh()" />
       <ImportKeys v-if="!collision && (!exists || canManage)" :set-name="setName" class="mt-4" @done="refresh()" />
 
+      <ApiTokens v-if="exists && !collision && canManage" :endpoint="`/api/admin/sets/${setName}/tokens`" class="mt-10" />
       <ActivityLog v-if="exists && !collision && canManage" :set-name="setName" class="mt-10" />
 
       <DeleteSet v-if="exists && canManage" :set-name="setName" class="mt-10" />

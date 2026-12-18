@@ -30,6 +30,12 @@
             </div>
             <div class="px-3 pb-2"><ThemeSlider /></div>
             <div class="my-1 border-t border-slate-200 dark:border-white/10" />
+            <NuxtLink
+               to="/admin/tokens"
+               class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-slate-700 transition-colors duration-200 hover:bg-slate-500/10 dark:text-slate-200"
+               @click="open = false">
+               <Icon name="lucide:key-round" aria-hidden="true" /> {{ t('tokens.menu') }}
+            </NuxtLink>
             <button
                class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-rose-600 transition-colors duration-200 hover:bg-rose-500/10 dark:text-rose-400"
                @click="signOut">

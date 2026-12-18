@@ -7,6 +7,7 @@ import { members, owner } from './access'
 import { importMsgs } from './import'
 import { layout, profile, theme, toast } from './ui'
 import { setList, setPage, signedOut } from './pages'
+import { tokens } from './tokens'
 
 /** Default user-facing message strings, overridable at runtime via MESSAGES_FILE. */
 export const messages = {
@@ -35,5 +36,6 @@ export const messages = {
    setPage,
    signedOut,
    layout,
-   auth
+   auth,
+   tokens
 }

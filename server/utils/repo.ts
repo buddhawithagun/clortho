@@ -17,8 +17,11 @@ export const readSet = async (setName: string): Promise<SetDoc | undefined> => {
    return docs[0]
 }
 
-/** Lists one page of sets using the selected store's continuation token. */
-export const listSets = async (continuationToken?: string) => store().listSets(continuationToken)
+/** Lists one page of sets using the selected store's continuation token, hiding reserved `_` documents. */
+export const listSets = async (continuationToken?: string) => {
+   const page = await store().listSets(continuationToken)
+   return { ...page, sets: page.sets.filter(s => !s.setName.startsWith('_')) }
+}
 
 /** Creates a capacity-checked set without overwriting an existing one. */
 export const createSet = async (doc: SetDoc): Promise<void> => {

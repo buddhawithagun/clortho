@@ -19,6 +19,8 @@ export const errors = {
    badOrigin: 'Origin not allowed',
    jsonRequired: 'JSON body required',
    unauthorized: 'Authentication required',
+   badToken: 'Invalid or expired API token',
+   tokenScope: 'This API token cannot access this resource',
    policyDenied: 'Access denied by administrator policy',
    conflict: 'Set was modified concurrently; refresh and retry',
    unknownOutcome: 'Request failed with unknown outcome'

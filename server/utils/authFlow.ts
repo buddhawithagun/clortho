@@ -49,6 +49,7 @@ export const finishAuth = async (
       maxAge: 8 * 60 * 60,
       cookie: { httpOnly: true, sameSite: 'lax', secure: config.redirectURL.startsWith('https://'), path: '/' }
    })
+   await rememberPrincipal(principal).catch(() => {})
    await cacheAuthPhoto(principal, profile.picture ?? profile.avatar_url, token)
    return sendRedirect(event, '/admin')
 }

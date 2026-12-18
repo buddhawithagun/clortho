@@ -1,4 +1,4 @@
-export const RESERVED_SET_NAMES = new Set(['admin', 'api', 'healthz', 'index'])
+export const RESERVED_SET_NAMES = new Set(['admin', 'api', 'index'])
 
 const
    pattern = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/,

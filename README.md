@@ -208,10 +208,9 @@ and verify the [request URL and proxy requirements](#sign-in-and-admin-access).
   instances or sessions are lost. Omit `COSMOS_KEY` to use managed identity; grant the
   identity a Cosmos data-plane role (Data Contributor) on the database. Provision the `jwks`
   database and `sets` container (PK `/id`) via IaC before first start.
-- Health check path: `/healthz` (process liveness only; it does not probe Cosmos). Enable
-  Always On. Verify the proxy exposes the public HTTPS request URL as described above.
-- Readiness path: `/api/health` (checks storage; returns 200 when healthy, 503
-  when storage fails).
+- Health check path: `/api/health` (checks storage; 200 when healthy, 503 when
+  storage fails). Enable Always On. Verify the proxy exposes the public HTTPS
+  request URL as described above.
 
 ### Staging verification
 
@@ -229,8 +228,7 @@ and verify the [request URL and proxy requirements](#sign-in-and-admin-access).
 - **Capacity**: 100 keys per set, 1 MiB document cap. Writes are rejected, never trimmed.
 - **Concurrency**: all mutations are etag-conditional; a concurrent change surfaces as 409
   "modified concurrently; refresh and retry". Nothing retries automatically.
-- Set names: lowercase, 1-64 chars, `a-z0-9-`, no reserved names (`admin`, `api`, `healthz`,
-  `index`) or `_`/`.`/`nuxt` prefixes. A deleted or renamed-away name can be reused, and
+- Set names: lowercase, 1-64 chars, `a-z0-9-`, no reserved names (`admin`, `api`, `index`) or `_`/`.`/`nuxt` prefixes. A deleted or renamed-away name can be reused, and
   verifiers still pointed at it will then trust the new set's keys.
 - **Name collisions (Cosmos)**: two admins creating the same name at the same moment can both
   succeed. The set is then disabled (JWKS returns 409) and both creators are told who they

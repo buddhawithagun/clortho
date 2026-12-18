@@ -67,7 +67,7 @@ const
    reason = ref(''),
    busy = ref(false),
    error = ref(''),
-   { queue } = useToast(),
+   { toast } = useToast(),
    { t } = useMsg(),
    preview = computed(() => {
       const d = when.value ? new Date(when.value) : undefined
@@ -84,7 +84,7 @@ const
       error.value = ''
       try {
          await request()
-         queue(done)
+         toast(done, 'success')
          close()
          emit('done')
       } catch (e) {

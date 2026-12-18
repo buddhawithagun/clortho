@@ -47,10 +47,10 @@ const emit = defineEmits<{ done: [] }>()
 
 const
    { setName, description } = defineProps<{ setName: string, description?: string }>(),
-   alg = ref<GenAlg>('ES256'),
+   alg = ref<Alg>('ES256'),
    { t } = useMsg(),
-   { queue } = useToast(),
-   algs: { value: GenAlg, curve: string, tip: MessageKey }[] = [
+   { toast } = useToast(),
+   algs: { value: Alg, curve: string, tip: MessageKey }[] = [
       { value: 'RS256', curve: 'RSA 3072', tip: 'generate.tipRS256' },
       { value: 'ES256', curve: 'P-256', tip: 'generate.tipES256' },
       { value: 'EdDSA', curve: 'Ed25519', tip: 'generate.tipEdDSA' }
@@ -69,7 +69,7 @@ const
             method: 'POST',
             body: { alg: alg.value, description }
          })
-         queue(t('keys.generated'))
+         toast(t('keys.generated'), 'success')
          emit('done')
       } catch (e) {
          const message = (e as Error).message

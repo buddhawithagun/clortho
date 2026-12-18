@@ -24,7 +24,6 @@ export const importMsgs = {
    urlPlaceholder: 'example.com/.well-known/jwks.json',
    pasteLabel: 'Or paste a JWKS / JWK',
    pastePlaceholder: '{ "keys": [ … ] }',
-   clearUrlHint: 'Clear the URL to paste JSON',
    submit: 'Import',
    busy: 'Importing…',
    submitTitle: 'Import the public keys into this set',

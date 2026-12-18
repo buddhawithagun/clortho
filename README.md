@@ -239,9 +239,8 @@ and verify the [request URL and proxy requirements](#sign-in-and-admin-access).
 `LOG_LEVEL`: `debug`, `info`, `warn`, or `error` (default `info`).
 
 Every request gets an `x-request-id` (a valid incoming header is reused,
-otherwise one is generated), echoed on the response and included on audit and
-access log lines. `LOG_LEVEL=debug` adds one access line per non-static request
-(method, path, status, duration).
+otherwise one is generated), echoed on the response and included on audit log
+lines.
 
 To ship entries elsewhere, add `server/plugins/log-sink.ts`:
 

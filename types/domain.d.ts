@@ -1,15 +1,11 @@
 declare global {
-   type GenAlg = 'RS256' | 'ES256' | 'EdDSA'
-
-   type KnownAlg = GenAlg | 'RS384' | 'RS512' | 'PS256' | 'PS384' | 'PS512' | 'ES384' | 'ES512' | 'Ed25519'
-
-   type KeyAlg = KnownAlg | (string & {})
+   type Alg = 'RS256' | 'ES256' | 'EdDSA'
 
    type PublicJwk = {
       kty: string
       kid: string
       use: 'sig'
-      alg?: KeyAlg
+      alg?: string
       n?: string
       e?: string
       crv?: string

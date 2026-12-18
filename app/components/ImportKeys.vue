@@ -28,12 +28,11 @@
          <label class="block text-sm">
             {{ t('import.pasteLabel') }}
             <textarea
-               v-model="jwks" rows="5" :disabled="!!url.trim()" :placeholder="t('import.pastePlaceholder')"
+               v-model="jwks" rows="5" :placeholder="t('import.pastePlaceholder')"
                :aria-invalid="(!!error && !url.trim()) || undefined"
-               :aria-describedby="url.trim() ? hintId : error ? errorId : undefined"
+               :aria-describedby="error && !url.trim() ? errorId : undefined"
                class="mt-1 w-full rounded-xl border border-slate-300 bg-transparent px-3 py-2 font-mono text-xs
-                  disabled:opacity-50 dark:border-white/10" />
-            <span v-if="url.trim()" :id="hintId" class="block text-xs text-slate-500 dark:text-slate-400">{{ t('import.clearUrlHint') }}</span>
+                  dark:border-white/10" />
          </label>
          <div class="flex gap-2">
             <button
@@ -76,7 +75,6 @@ const
    { setName } = defineProps<{ setName: string }>(),
    open = ref(false),
    formId = useId(),
-   hintId = useId(),
    errorId = useId(),
    triggerEl = useTemplateRef<HTMLButtonElement>('trigger'),
    urlEl = useTemplateRef<HTMLInputElement>('urlInput'),
@@ -86,7 +84,7 @@ const
    error = ref(''),
    result = ref<ImportResult>(),
    empty = computed(() => !url.value.trim() && !jwks.value.trim()),
-   { toast, queue } = useToast(),
+   { toast } = useToast(),
    { t } = useMsg(),
 
    cancel = () => {
@@ -106,7 +104,7 @@ const
          })
          res.skipped.length || res.warnings?.length
             ? result.value = res
-            : (res.imported.length ? queue : toast)(t('import.imported', { count: res.imported.length }), 'success')
+            : toast(t('import.imported', { count: res.imported.length }), 'success')
          url.value = jwks.value = ''
          res.imported.length && emit('done')
       } catch (e) {

@@ -9,7 +9,7 @@ export const checkImportKey = async (raw: unknown)
       given = typeof key.kid === 'string' ? key.kid : '',
       shape = key.kty === 'RSA' ? 'RSA' : `${String(key.kty)}:${String(key.crv)}`,
       alg = typeof key.alg === 'string' && key.alg ? key.alg : INFER[shape],
-      known = !!alg && IMPORT_ALGS.includes(alg as KnownAlg),
+      known = !!alg && IMPORT_ALGS.includes(alg),
       matches = known && (SHAPE[alg!] ?? 'RSA') === shape
    if (PRIVATE_FIELDS.some(f => f in key)) return { ok: false, kid: given, reason: msg('import.privateKey') }
    if (!['RSA', 'EC', 'OKP'].includes(String(key.kty)))

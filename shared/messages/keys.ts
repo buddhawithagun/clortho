@@ -13,6 +13,7 @@ export const generate = {
 
 /** Key card, validation, and lifecycle strings. */
 export const keys = {
+   retiredNow: 'Scheduled retirement took effect',
    invalidAlg: 'Algorithm must be RS256, ES256, or EdDSA',
    notFound: 'Key not found',
    invalidReason: 'Reason must be text up to {max} characters',

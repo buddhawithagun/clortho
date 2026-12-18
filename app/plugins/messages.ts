@@ -1,6 +1,4 @@
-import { messages } from '~~/shared/messages'
-
-export default defineNuxtPlugin(async () => {
+export default defineNuxtPlugin(() => {
    const state = useState<Messages>('messages')
-   state.value ??= await $fetch<Messages>('/api/messages').catch(() => messages)
+   import.meta.server && (state.value = useRequestEvent()!.context.messages!)
 })

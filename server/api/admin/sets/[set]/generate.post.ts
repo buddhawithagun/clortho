@@ -3,7 +3,7 @@ export default defineEventHandler(async event => {
    if (!valid.ok) return problem(event, 400, 'invalid-set-name', msg('name.invalid'), valid.reason)
 
    const body = await readBody<{ alg?: string, description?: unknown }>(event).catch(() => undefined)
-   if (!body || !APPROVED_ALGS.includes(body.alg as GenAlg))
+   if (!body || !APPROVED_ALGS.includes(body.alg as Alg))
       return problem(event, 400, 'invalid-alg', msg('keys.invalidAlg'))
    const description = parseDescription(body.description)
    if (description === undefined)
@@ -11,7 +11,7 @@ export default defineEventHandler(async event => {
 
    const
       principal = event.context.principal!,
-      { publicJwk, privateJwk, privatePkcs8, kid } = await generateKey(body.alg as GenAlg),
+      { publicJwk, privateJwk, privatePkcs8, kid } = await generateKey(body.alg as Alg),
       entry: KeyEntry = {
          jwk: publicJwk,
          createdAt: new Date().toISOString(),

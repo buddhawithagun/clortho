@@ -57,8 +57,8 @@
       <DeleteSet v-if="collision" :set-name="setName" collision class="mt-10" />
       <GenerateKey
          v-else-if="!exists || canManage" :set-name="setName" :description="exists ? undefined : description"
-         class="mt-10" @done="refresh(true)" />
-      <ImportKeys v-if="!collision && (!exists || canManage)" :set-name="setName" class="mt-4" @done="refresh(true)" />
+         class="mt-10" @done="refresh()" />
+      <ImportKeys v-if="!collision && (!exists || canManage)" :set-name="setName" class="mt-4" @done="refresh()" />
 
       <ActivityLog v-if="exists && !collision && canManage" :set-name="setName" class="mt-10" />
 
@@ -76,13 +76,14 @@ const
    retireTimer = ref<ReturnType<typeof setTimeout>>(),
    back = useTemplateRef<HTMLButtonElement>('back'),
    { t } = useMsg(),
+   { toast } = useToast(),
    stay = () => (confirming.value = false, back.value?.focus()),
    live = (k: KeyView) => k.lifecycle === 'active' || k.lifecycle === 'retiring',
    canManage = computed(() => detail.value?.canManage ?? false),
    visibleKeys = computed(() => (detail.value?.keys ?? []).filter(k => showInactive.value || live(k))),
    inactiveCount = computed(() => (detail.value?.keys ?? []).filter(k => !live(k)).length),
    keyDone = async (kid: string) => {
-      await refresh(true)
+      await refresh()
       visibleKeys.value.some(k => k.jwk.kid === kid) ||
          (await nextTick(), document.getElementById('keys-heading')?.focus())
    }
@@ -92,7 +93,7 @@ watch(detail, d => {
    clearTimeout(retireTimer.value)
    const next = Math.min(...(d?.keys ?? []).map(k => k.retireAt ? new Date(k.retireAt).getTime() : Infinity))
    next > Date.now() && Number.isFinite(next) &&
-      (retireTimer.value = setTimeout(() => refresh(true), Math.min(next - Date.now() + 1000, 2 ** 31 - 1)))
+      (retireTimer.value = setTimeout(async () => (await refresh(), Date.now() >= next && toast(t('keys.retiredNow'), 'info')), Math.min(next - Date.now() + 1000, 2 ** 31 - 1)))
 })
 onMounted(() => refresh())
 onUnmounted(() => clearTimeout(retireTimer.value))

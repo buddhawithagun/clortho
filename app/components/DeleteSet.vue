@@ -38,6 +38,7 @@ const
    typed = ref(''),
    busy = ref(false),
    error = ref(''),
+   { toast } = useToast(),
 
    cancel = () => (typed.value = '', error.value = '', (document.activeElement as HTMLElement | null)?.blur()),
 
@@ -46,6 +47,7 @@ const
       error.value = ''
       try {
          await adminFetch(`/api/admin/sets/${setName}`, { method: 'DELETE', body: { confirm: typed.value } })
+         toast(`Deleted ${setName}`, 'success')
          await navigateTo('/admin')
       } catch (e) {
          error.value = (e as Error).message

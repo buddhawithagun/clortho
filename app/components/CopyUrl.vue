@@ -7,27 +7,24 @@
       <button
          class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-300 px-2.5 py-1 text-xs transition-all
             duration-200 hover:bg-slate-100 dark:border-white/10 dark:hover:bg-white/5"
-         :class="status === 'Copy failed' && 'border-rose-400 text-rose-600 dark:border-rose-400/50 dark:text-rose-400'"
          :aria-label="`Copy ${label} URL`" :title="`Copy ${label} URL`" @click="copy">
-         <Icon :name="status === 'Copied' ? 'lucide:check' : status ? 'lucide:x' : 'lucide:copy'" aria-hidden="true" />
-         {{ status || 'Copy' }}
+         <Icon name="lucide:copy" aria-hidden="true" />
+         Copy
       </button>
-      <span role="status" class="sr-only">{{ status }}</span>
    </div>
 </template>
 
 <script setup lang="ts">
 const
    { label, url } = defineProps<{ label: string, url: string }>(),
-   status = ref(''),
+   { toast } = useToast(),
 
    copy = async () => {
       try {
          await navigator.clipboard.writeText(url)
-         status.value = 'Copied'
+         toast('Copied', 'success')
       } catch {
-         status.value = 'Copy failed'
+         toast('Copy failed', 'error')
       }
-      setTimeout(() => status.value = '', 1500)
    }
 </script>

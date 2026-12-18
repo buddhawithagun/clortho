@@ -35,9 +35,7 @@
                class="w-40 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs focus:outline-none
                   focus:ring-2 focus:ring-indigo-500/50 dark:border-white/10 dark:bg-slate-900"
                @keydown.enter="add">
-            <datalist :id="listId">
-               <option v-for="[value, text] in suggestions" :key="value" :value="value">{{ text }}</option>
-            </datalist>
+            <datalist :id="listId"><option v-for="[value, text] in suggestions" :key="value" :value="value">{{ text }}</option></datalist>
             <button
                :disabled="!email.trim()"
                class="rounded-lg border border-slate-300 px-2 py-1 text-xs transition-all duration-200
@@ -75,6 +73,7 @@ const
    name = ref(''),
    busy = ref(false),
    error = ref(''),
+   { toast } = useToast(),
    editBtn = useTemplateRef('editBtn'),
    emailInput = useTemplateRef('emailInput'),
    chips = useTemplateRef('chips'),
@@ -110,7 +109,7 @@ const
       busy.value = true, error.value = ''
       try {
          await adminFetch(`/api/admin/sets/${setName}/members`, { method: 'PUT', body: { admins: draft.value } })
-         close(), emit('saved')
+         close(), emit('saved'), toast('Admins updated', 'success')
       } catch (e) {
          error.value = (e as Error).message
       } finally {

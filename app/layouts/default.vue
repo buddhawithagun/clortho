@@ -25,6 +25,7 @@
       <footer class="mx-auto max-w-5xl px-6 py-8 text-xs text-slate-500 dark:text-slate-400">
          {{ brand.tagline }}
       </footer>
+      <Toaster />
    </div>
 </template>
 

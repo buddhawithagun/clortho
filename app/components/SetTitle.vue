@@ -41,6 +41,7 @@ const
    free = ref(false),
    busy = ref(false),
    error = ref(''),
+   { toast } = useToast(),
    formEl = useTemplateRef<HTMLFormElement>('form'),
    triggerEl = useTemplateRef<HTMLButtonElement>('trigger'),
 
@@ -58,6 +59,7 @@ const
       try {
          const { setName: renamed } = await adminFetch<{ setName: string }>(
             `/api/admin/sets/${setName}/rename`, { method: 'POST', body: { to: to.value.trim().toLowerCase() } })
+         toast(`Renamed to ${renamed}`, 'success')
          await navigateTo(`/admin/${renamed}`)
       } catch (e) {
          error.value = (e as Error).message

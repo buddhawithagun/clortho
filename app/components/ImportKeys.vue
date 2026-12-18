@@ -86,6 +86,7 @@ const
    error = ref(''),
    result = ref<ImportResult>(),
    empty = computed(() => !url.value.trim() && !jwks.value.trim()),
+   { toast } = useToast(),
 
    cancel = () => {
       open.value = false
@@ -102,7 +103,9 @@ const
             method: 'POST',
             body: url.value.trim() ? { url: `https://${url.value.trim()}` } : { jwks: jwks.value }
          })
-         result.value = res
+         res.skipped.length || res.warnings?.length
+            ? result.value = res
+            : toast(`Imported ${res.imported.length} key(s)`, 'success')
          url.value = jwks.value = ''
          res.imported.length && emit('done')
       } catch (e) {

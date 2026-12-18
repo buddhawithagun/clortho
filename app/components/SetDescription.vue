@@ -7,7 +7,7 @@
             focus:ring-2 focus:ring-indigo-500/50 dark:border-white/10 dark:bg-slate-900" />
       <p v-else-if="model.trim()" class="text-sm text-slate-600 dark:text-slate-300">{{ model }}</p>
       <p v-if="editable && exists" :id="statusId" aria-live="polite" class="mt-1 min-h-4 text-xs" :class="error ? 'text-rose-600 dark:text-rose-400' : 'text-slate-500 dark:text-slate-400'">
-         {{ error || (busy || dirty ? 'Saving…' : shown ? 'Saved' : '') }}
+         {{ error || (busy || dirty ? 'Saving…' : '') }}
       </p>
    </div>
 </template>
@@ -20,7 +20,7 @@ const
    model = defineModel<string>({ required: true }),
    saved = ref(model.value),
    busy = ref(false),
-   shown = ref(false),
+   { toast } = useToast(),
    error = ref(''),
    dirty = computed(() => model.value.trim() !== saved.value.trim()),
 
@@ -33,7 +33,7 @@ const
       try {
          await adminFetch(`/api/admin/sets/${setName}/description`, { method: 'PUT', body: { description: value } })
          saved.value = value
-         shown.value = true
+         toast('Description saved', 'success')
       } catch (e) {
          error.value = (e as Error).message
       } finally {

@@ -45,7 +45,6 @@
          </button>
          </Transition>
       </div>
-      <ChangeLens v-if="lens" :before="lens.before" :after="lens.after" />
       <TransitionGroup name="list" tag="ul" class="relative mt-3 space-y-4" aria-labelledby="keys-heading">
          <KeyCard
             v-for="k in visibleKeys" :key="k.jwk.kid" :k="k" :set-name="setName" :can-manage="canManage"
@@ -68,7 +67,7 @@
 <script setup lang="ts">
 const
    setName = String(useRouter().currentRoute.value.params.set),
-   { detail, exists, collision, error, lens, refresh } = useSetDetail(setName),
+   { detail, exists, collision, error, refresh } = useSetDetail(setName),
    description = ref(''),
    confirming = ref(false),
    showInactive = ref(false),

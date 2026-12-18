@@ -70,6 +70,7 @@ const
    reason = ref(''),
    busy = ref(false),
    error = ref(''),
+   { toast } = useToast(),
    preview = computed(() => {
       const d = when.value ? new Date(when.value) : undefined
       if (!d || Number.isNaN(d.getTime()) || d <= new Date()) return ''
@@ -80,11 +81,12 @@ const
 
    close = () => (open.value = false, triggerEl.value?.focus()),
 
-   send = async (request: () => Promise<unknown>) => {
+   send = async (request: () => Promise<unknown>, done: string) => {
       busy.value = true
       error.value = ''
       try {
          await request()
+         toast(done, 'success')
          close()
          emit('done')
       } catch (e) {
@@ -97,7 +99,7 @@ const
    confirm = () => send(() => adminFetch(`/api/admin/sets/${setName}/keys/${encodeURIComponent(kid)}/retire`, {
       method: 'POST',
       body: { retireAt: new Date(when.value).toISOString(), ...reason.value.trim() && { reason: reason.value } }
-   })),
+   }), 'Key retirement scheduled'),
 
-   cancelRetire = () => send(() => adminFetch(`/api/admin/sets/${setName}/keys/${encodeURIComponent(kid)}/retire`, { method: 'DELETE' }))
+   cancelRetire = () => send(() => adminFetch(`/api/admin/sets/${setName}/keys/${encodeURIComponent(kid)}/retire`, { method: 'DELETE' }), 'Retirement canceled')
 </script>

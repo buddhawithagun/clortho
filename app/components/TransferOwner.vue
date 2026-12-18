@@ -53,6 +53,7 @@ const
    name = ref(''),
    busy = ref(false),
    error = ref(''),
+   { toast } = useToast(),
    suggestions = computed(() => {
       const current = owner?.email?.toLowerCase()
       return [...new Map<string, string>([
@@ -77,6 +78,7 @@ const
             method: 'PUT',
             body: { email: email.value.trim(), ...name.value.trim() && { name: name.value.trim() } }
          })
+         toast(`Ownership transferred to ${email.value.trim()}`, 'success')
          editing.value = false
          emit('saved')
       } catch (e) {

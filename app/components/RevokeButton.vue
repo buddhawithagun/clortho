@@ -52,6 +52,7 @@ const
    reason = ref(''),
    busy = ref(false),
    error = ref(''),
+   { toast } = useToast(),
 
    close = () => (open.value = false, triggerEl.value?.focus()),
 
@@ -63,6 +64,7 @@ const
             method: 'POST',
             body: { ...reason.value.trim() && { reason: reason.value } }
          })
+         toast('Key revoked', 'success')
          close()
          emit('done')
       } catch (e) {

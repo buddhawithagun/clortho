@@ -22,6 +22,7 @@ export const keys = {
    alreadyRetired: 'Key is already retired; generate a new key instead of republishing it',
    revokedNoRetire: 'Key is revoked and cannot be retired',
    alreadyRevoked: 'Key is already revoked',
+   generated: 'Key generated',
    served: 'Published in the JWKS',
    notServed: 'Not published in the JWKS',
    lifecycleActive: 'active',

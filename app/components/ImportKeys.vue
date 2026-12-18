@@ -86,7 +86,7 @@ const
    error = ref(''),
    result = ref<ImportResult>(),
    empty = computed(() => !url.value.trim() && !jwks.value.trim()),
-   { toast } = useToast(),
+   { toast, queue } = useToast(),
    { t } = useMsg(),
 
    cancel = () => {
@@ -106,7 +106,7 @@ const
          })
          res.skipped.length || res.warnings?.length
             ? result.value = res
-            : toast(t('import.imported', { count: res.imported.length }), 'success')
+            : (res.imported.length ? queue : toast)(t('import.imported', { count: res.imported.length }), 'success')
          url.value = jwks.value = ''
          res.imported.length && emit('done')
       } catch (e) {

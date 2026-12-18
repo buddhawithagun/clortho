@@ -26,6 +26,11 @@ export const jwks = {
    countOne: '(1 key)',
    countMany: '({count} keys)',
    endpointStatus: 'Public endpoint returned {status}',
-   diff: 'JWKS: {changes}',
-   unchanged: 'JWKS unchanged'
+   addedOne: 'Now in JWKS',
+   addedMany: '{count} keys now in JWKS',
+   removedOne: 'Removed from JWKS',
+   removedMany: '{count} keys removed from JWKS',
+   changedBoth: '+{added} / −{removed} in JWKS',
+   retiredTitle: 'Key retired',
+   updatedTitle: 'JWKS updated'
 }

@@ -10,22 +10,20 @@ export const useSetDetail = (setName: string) => {
 
       served = (d?: SetDetailResponse) => (d?.keys ?? []).filter(k => k.served).map(k => k.jwk.kid),
 
-      short = (kids: string[]) => kids.map(k => k.length > 8 ? `${k.slice(0, 8)}…` : k).join(', '),
-
       announce = (before: string[], after: string[], label: { text: string, tone: ToastTone } | null) => {
          const
-            added = after.filter(k => !before.includes(k)),
-            removed = before.filter(k => !after.includes(k)),
-            changed = !!(added.length || removed.length),
-            line = changed
-               ? t('jwks.diff', {
-                  changes: [
-                     added.length && `+${short(added)}`,
-                     removed.length && `−${short(removed)}`,
-                  ].filter(Boolean).join(' · ')
-               })
-               : t('jwks.unchanged')
-         label ? toast(label.text, label.tone, line) : toast(line, changed ? 'success' : 'info')
+            added = after.filter(k => !before.includes(k)).length,
+            removed = before.filter(k => !after.includes(k)).length,
+            line = added && removed
+               ? t('jwks.changedBoth', { added, removed })
+               : added
+                  ? t(added === 1 ? 'jwks.addedOne' : 'jwks.addedMany', { count: added })
+                  : removed
+                     ? t(removed === 1 ? 'jwks.removedOne' : 'jwks.removedMany', { count: removed })
+                     : undefined
+         label
+            ? toast(label.text, label.tone, line)
+            : line && toast(t(added ? 'jwks.updatedTitle' : 'jwks.retiredTitle'), added ? 'success' : 'info', line)
       },
 
       refresh = async (notify = false) => {
